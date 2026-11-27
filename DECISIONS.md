@@ -1,0 +1,102 @@
+# FuelSync — Decisions
+
+Confirmed decisions. Update this file whenever a new decision is confirmed.
+
+## Product
+- Software for fuel stations in Pakistan. Multi-station (admin sees all; manager/attendant see own station).
+- **Online-only for v1.** Offline mode (attendant shift screen, sync later) planned for a later phase (~2–3 months).
+- Offline groundwork built in now: client-generated UUIDs on sales, shifts, readings, payments; `occurred_at` + `created_at` timestamps; idempotent service objects.
+
+## Stack
+- Ruby 3.4.12 (run via `rvm 3.4.12 do`), Rails 8.1.4, PostgreSQL.
+- Bigint primary keys; single database with `station_id` scoping.
+- Decimals only: litres `decimal(12,3)`, money `decimal(14,2)`, price per litre `decimal(10,2)`.
+- Validations in models **and** DB check constraints.
+- Tailwind via `tailwindcss-rails` (no Node). Importmap + Propshaft kept.
+- Hotwire: Turbo Frames/Streams for forms, Stimulus for small interactions. No live broadcasting in v1.
+- UI built with partials and helpers (no ViewComponent). Mobile-first. No chart library in v1.
+
+## Auth & permissions
+- Rails 8 authentication generator (email + password). No public sign-up; admin/manager create users.
+- No password-reset emails; admin resets passwords.
+- Authorization: **CanCanCan** (`Ability` class, `accessible_by` for station scoping, `check_authorization` in controllers).
+- Roles: `role` enum on users (admin, manager, attendant). No Rolify — 3 fixed roles, one per user.
+- Audit trail: **paper_trail** with whodunnit = current user.
+
+## Libraries
+- Pagination: **Pagy**.
+- CSV export: `csv` gem.
+- Printable reports: print CSS (no PDF gem in v1).
+- Background jobs: Solid Queue (inside Puma).
+- Services: `app/services/<area>/<action>.rb`, `.call` returning a `Result` (success?, record, errors).
+
+## Settings
+- Secrets and infrastructure in `.env`.
+- Business settings (currency, timezone, low-stock %, date format, company name, max stations) in a DB `settings` table, editable by admin.
+
+## Locale
+- English UI. Timezone `Asia/Karachi`. Currency "Rs 1,234.50". Dates `dd-mm-yyyy`.
+
+## Testing
+- RSpec, FactoryBot, shoulda-matchers, Faker, Capybara, selenium-webdriver, SimpleCov.
+- System specs use rack_test by default; `js: true` uses headless Chrome.
+- Concurrency specs run outside transactions with real threads.
+- Remove `test/`. Update GitHub Actions CI to run RSpec, RuboCop, Brakeman.
+
+## Deployment
+- AWS EC2 with **Mina** (`mina`, `mina-puma`), Puma under systemd behind Nginx.
+- PostgreSQL on the same EC2 server; move to RDS later only if needed.
+- One production database (no separate cache/queue/cable DBs).
+- Remove Kamal, Dockerfile, `.kamal/`, Thruster.
+- `config/deploy.rb` written with placeholders (server IP, user, path).
+- No email (SES) in v1.
+
+## Git
+- Baseline commit of the generated app first, then one commit per phase on `feature/fuelsync-v1`. No push unless asked.
+
+## Business rules (round 1)
+- Sales by meter: litres sold = closing − opening meter. Only credit and card sales are entered individually. Cash expected = meter amount − credit − card.
+- Shift close: attendant enters cash handed over; system shows short/excess.
+- Fuel price has an effective **date only** (no time). New prices take effect at midnight, which is also a shift change.
+- A shift belongs to one attendant and their assigned nozzles; a nozzle can't be in two open shifts.
+- Customers and payments belong to a station.
+- **No credit limit.** Customers can take unlimited credit (balance still tracked).
+- Suppliers get their own table.
+- Prices include tax. No tax or discount calculations in v1.
+- Edit/delete: only admin by default. Admin can grant this permission to specific users. Everyone else cannot edit or delete saved records.
+- Every create/edit screen shows a review (confirm) modal before saving.
+- Shifts normally change at 8am and 8pm (not hard-coded; open/close anytime). On a price-change day, the shift is closed at midnight and a new one opened.
+- A shift's sales use the price effective on the shift's **start date**. If a new price starts tomorrow, the app warns to close open shifts at midnight.
+- `credit_limit` removed from customers.
+- Edit/delete permission is a per-user checkbox ("Can edit/delete records") set by admin.
+- Editing or deleting a purchase or sale automatically adjusts tank stock and is logged in the audit trail.
+
+## Business rules (round 2)
+- Dips are optional (any day may be skipped). When a dip is entered, tank stock is set to the dip and the variance is recorded as a stock adjustment.
+- Purchases record invoice litres and received litres; stock increases by received litres.
+- Supplier dues are tracked (what we owe each supplier, and payments to them).
+- Opening meter auto-fills from the previous shift's closing; only users with edit permission can change it.
+- Test fuel: counted as a sale through the meter, then recorded as a "return to tank" that adds the litres back to stock.
+- Payment methods: cash, card, online, bank transfer, cheque. Multiple card machines / accounts supported.
+- Card sales record invoice number and batch number; duplicates not allowed.
+- Only managers and admins can add customers.
+- Cash shortage handling: **to be discussed later**.
+- Tank return (test fuel): recorded as a credit sale to a built-in "Tank Return" customer per station (so cash isn't short), and the litres are added back to tank stock.
+- Card duplicate rule: invoice number + batch number unique per card machine.
+- Supplier payments: sales money goes to the bank; suppliers are paid from the bank (record amount, date, bank reference).
+- Accounts/card machines table: **to be discussed later**.
+
+## Multi-tenancy & roles (Phase 1)
+- SaaS, sold to multiple fuel companies. Hierarchy: super admin → companies → admin (company owner, all its stations) → stations → managers, attendants.
+- Roles: `super_admin`, `admin`, `manager`, `attendant`.
+- One shared database; tenant data tagged with `company_id` using **acts_as_tenant**.
+- Fuel types are a global list managed by super admin.
+- One website for all; login lands the user in their company. Subdomains later.
+- No billing in v1. Super admin activates/deactivates companies and sets max stations per company.
+- Super admin can view any company's data (support), but cannot edit it.
+- Settings: platform defaults by super admin; company admin can override for their company.
+- User creation: super admin creates admins; admin creates any user in their company; manager creates attendants for own station only.
+- Stations: name, city, address, phone, active flag (no license no).
+- Passwords min 8 chars. Admin resets anyone in company; manager resets own attendants.
+- Users are deactivated, never deleted.
+- Login by email only; phone stored on profile.
