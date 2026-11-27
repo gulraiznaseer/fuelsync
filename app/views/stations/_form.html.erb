@@ -1,0 +1,9 @@
+<%= form_with model: station, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+  <%= render "shared/form_errors", record: station %>
+  <%= form_field f, :name %>
+  <%= form_field f, :city %>
+  <%= form_field f, :address %>
+  <%= form_field f, :phone %>
+  <%= form_field f, :active, as: :check_box %>
+  <%= render "shared/form_actions", form: f, cancel_path: station.persisted? ? station_path(station) : stations_path %>
+<% end %>

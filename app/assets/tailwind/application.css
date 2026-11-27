@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+/* Pagy navigation */
+.pagy { @apply flex flex-wrap items-center gap-1 text-sm; }
+.pagy a { @apply rounded-md border border-gray-300 bg-white px-3 py-1 text-gray-700 hover:bg-gray-50; }
+.pagy a[aria-current="page"] { @apply border-sky-600 bg-sky-600 text-white; }
+.pagy a[aria-disabled="true"] { @apply cursor-not-allowed opacity-50; }
+.pagy .gap { @apply px-2 text-gray-400; }
+
+@media print {
+  aside, header button, .no-print { display: none !important; }
+}

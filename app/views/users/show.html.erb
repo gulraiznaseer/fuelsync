@@ -1,0 +1,13 @@
+<% content_for :title, @user.name %>
+<% content_for :actions do %>
+  <%= link_to "Edit", edit_user_path(@user), class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:update, @user) %>
+<% end %>
+
+<div class="max-w-xl">
+  <%= render "shared/detail", rows: [
+        ["Email", @user.email_address], ["Phone", @user.phone], ["Role", role_label(@user.role)],
+        ["Company", @user.company&.name], ["Station", @user.station&.name],
+        ["Can edit/delete records", @user.can_modify_records? ? "Yes" : "No"],
+        ["Status", status_badge(@user.active)]
+      ] %>
+</div>

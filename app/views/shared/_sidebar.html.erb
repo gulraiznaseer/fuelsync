@@ -1,0 +1,30 @@
+<aside class="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col bg-slate-900 lg:static lg:flex" data-nav-target="menu">
+  <div class="flex items-center justify-between px-5 py-5">
+    <%= link_to "⛽ FuelSync", root_path, class: "text-xl font-bold text-white" %>
+    <button type="button" class="lg:hidden text-slate-400" data-action="nav#toggle" aria-label="Close menu">✕</button>
+  </div>
+
+  <nav class="flex-1 space-y-1 px-3">
+    <%= nav_link "Dashboard", root_path %>
+    <% if can?(:index, Company) && current_user.super_admin? %>
+      <%= nav_link "Companies", companies_path %>
+    <% end %>
+    <% if can?(:index, Station) && !current_user.attendant? %>
+      <%= nav_link "Stations", stations_path %>
+    <% end %>
+    <% if can?(:create, User) || current_user.super_admin? %>
+      <%= nav_link "Users", users_path %>
+    <% end %>
+    <% if can?(:manage, Setting.new(company: current_user.company)) %>
+      <%= nav_link "Settings", edit_settings_path %>
+    <% end %>
+  </nav>
+
+  <div class="border-t border-slate-800 px-5 py-4">
+    <div class="text-sm font-medium text-white"><%= current_user.name %></div>
+    <div class="text-xs text-slate-400">
+      <%= role_label(current_user.role) %><%= " · #{current_user.station.name}" if current_user.station %>
+    </div>
+    <%= button_to "Sign out", session_path, method: :delete, class: "mt-3 text-sm text-slate-300 hover:text-white" %>
+  </div>
+</aside>

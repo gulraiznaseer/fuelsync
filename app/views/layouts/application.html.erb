@@ -1,29 +1,48 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" class="h-full bg-gray-50">
   <head>
-    <title><%= content_for(:title) || "Fuelsync" %></title>
+    <title><%= content_for(:title) ? "#{yield(:title)} · FuelSync" : "FuelSync" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Fuelsync">
+    <meta name="application-name" content="FuelSync">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
     <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="h-full text-gray-900" data-controller="nav">
+    <div class="min-h-full lg:flex">
+      <%= render "shared/sidebar" %>
+
+      <div class="flex-1 min-w-0">
+        <header class="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 lg:px-8">
+          <div class="flex items-center gap-3">
+            <button type="button" class="lg:hidden rounded-md p-1 text-gray-600 hover:bg-gray-100" data-action="nav#toggle" aria-label="Open menu">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <h1 class="text-lg font-semibold"><%= yield(:title) %></h1>
+          </div>
+          <div class="flex items-center gap-2"><%= yield(:actions) %></div>
+        </header>
+
+        <% if viewing_company %>
+          <div class="flex items-center justify-between bg-amber-100 px-4 py-2 text-sm text-amber-900 lg:px-8">
+            <span>Viewing <strong><%= viewing_company.name %></strong> — read-only</span>
+            <%= button_to "Stop viewing", stop_viewing_companies_path, method: :delete, class: "font-medium underline" %>
+          </div>
+        <% end %>
+
+        <main class="px-4 py-6 lg:px-8">
+          <%= render "shared/flash" %>
+          <%= yield %>
+        </main>
+      </div>
+    </div>
   </body>
 </html>

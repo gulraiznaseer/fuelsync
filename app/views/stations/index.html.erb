@@ -1,0 +1,16 @@
+<% content_for :title, "Stations" %>
+<% content_for :actions do %>
+  <%= link_to "New station", new_station_path, class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, Station) %>
+<% end %>
+
+<%= render layout: "shared/table", locals: { headers: ["Name", "City", "Phone", "Status"] } do %>
+  <% @stations.each do |station| %>
+    <tr>
+      <td class="px-4 py-3"><%= link_to station.name, station, class: "font-medium text-sky-700 hover:underline" %></td>
+      <td class="px-4 py-3"><%= station.city %></td>
+      <td class="px-4 py-3"><%= station.phone %></td>
+      <td class="px-4 py-3"><%= status_badge(station.active) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<%= render "shared/pagination", pagy: @pagy %>

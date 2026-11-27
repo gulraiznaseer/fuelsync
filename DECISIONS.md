@@ -21,7 +21,7 @@ Confirmed decisions. Update this file whenever a new decision is confirmed.
 - No password-reset emails; admin resets passwords.
 - Authorization: **CanCanCan** (`Ability` class, `accessible_by` for station scoping, `check_authorization` in controllers).
 - Roles: `role` enum on users (admin, manager, attendant). No Rolify — 3 fixed roles, one per user.
-- Audit trail: **paper_trail** with whodunnit = current user.
+- Audit trail: **audited** (paper_trail has no Rails 8.1 support), with user = current user.
 
 ## Libraries
 - Pagination: **Pagy**.

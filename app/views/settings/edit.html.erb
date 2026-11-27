@@ -1,0 +1,22 @@
+<% content_for :title, current_user.super_admin? ? "Platform settings" : "Company settings" %>
+
+<%= form_with url: settings_path, method: :patch, scope: :settings, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+  <p class="text-sm text-gray-600">
+    <%= current_user.super_admin? ? "Defaults for every company. Companies can override them." : "Leave a field blank to use the platform default (shown as placeholder)." %>
+  </p>
+  <% Setting::DEFINITIONS.each do |key, definition| %>
+    <% default = current_user.super_admin? ? definition[:default] : Setting.get(key, company: nil) %>
+    <div class="space-y-1">
+      <%= f.label key, definition[:label], class: "block text-sm font-medium text-gray-700" %>
+      <% case key %>
+      <% when "time_zone" %>
+        <%= f.select key, ActiveSupport::TimeZone.all.map { |z| [z.to_s, z.name] }, { selected: @values[key], include_blank: "Default (#{default})" }, class: ::FieldsHelper::INPUT_CLASSES %>
+      <% when "date_format" %>
+        <%= f.select key, Setting::DATE_FORMATS.map { |fmt, example| [example, fmt] }, { selected: @values[key], include_blank: "Default (#{Setting::DATE_FORMATS[default]})" }, class: ::FieldsHelper::INPUT_CLASSES %>
+      <% else %>
+        <%= f.text_field key, value: @values[key], placeholder: default, class: ::FieldsHelper::INPUT_CLASSES %>
+      <% end %>
+    </div>
+  <% end %>
+  <%= f.submit "Save settings", class: "rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 cursor-pointer" %>
+<% end %>

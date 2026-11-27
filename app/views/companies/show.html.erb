@@ -1,0 +1,40 @@
+<% content_for :title, @company.name %>
+<% content_for :actions do %>
+  <%= button_to "View company data", view_company_path(@company), class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50" %>
+  <%= link_to "Edit", edit_company_path(@company), class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:update, @company) %>
+<% end %>
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <%= render "shared/detail", rows: [["Phone", @company.phone], ["Address", @company.address], ["Max stations", @company.max_stations], ["Status", status_badge(@company.active)]] %>
+
+  <div class="space-y-6">
+    <div>
+      <div class="mb-2 flex items-center justify-between">
+        <h2 class="text-sm font-semibold">Admins</h2>
+        <%= link_to "Add admin", new_user_path(company_id: @company.id), class: "text-sm font-medium text-sky-700 hover:underline" if can?(:create, User.new(role: "admin")) %>
+      </div>
+      <%= render layout: "shared/table", locals: { headers: ["Name", "Email", "Status"], empty: "No admin yet." } do %>
+        <% @admins.each do |user| %>
+          <tr>
+            <td class="px-4 py-3"><%= link_to user.name, user, class: "text-sky-700 hover:underline" %></td>
+            <td class="px-4 py-3"><%= user.email_address %></td>
+            <td class="px-4 py-3"><%= status_badge(user.active) %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div>
+      <h2 class="mb-2 text-sm font-semibold">Stations (<%= @stations.size %> / <%= @company.max_stations %>)</h2>
+      <%= render layout: "shared/table", locals: { headers: ["Name", "City", "Status"], empty: "No stations yet." } do %>
+        <% @stations.each do |station| %>
+          <tr>
+            <td class="px-4 py-3"><%= station.name %></td>
+            <td class="px-4 py-3"><%= station.city %></td>
+            <td class="px-4 py-3"><%= status_badge(station.active) %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

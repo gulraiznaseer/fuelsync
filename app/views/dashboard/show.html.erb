@@ -1,0 +1,22 @@
+<% content_for :title, "Dashboard" %>
+
+<div class="rounded-lg border border-gray-200 bg-white p-6">
+  <h2 class="text-base font-semibold">Welcome, <%= current_user.name %></h2>
+  <p class="mt-1 text-sm text-gray-600">
+    <%= role_label(current_user.role) %>
+    <%= "· #{current_user.company.name}" if current_user.company %>
+    <%= "· #{current_user.station.name}" if current_user.station %>
+  </p>
+
+  <% if @stations.any? %>
+    <h3 class="mt-6 text-sm font-medium text-gray-700">Stations</h3>
+    <ul class="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <% @stations.each do |station| %>
+        <li class="rounded-md border border-gray-200 p-4">
+          <div class="font-medium"><%= station.name %></div>
+          <div class="text-sm text-gray-500"><%= station.city %></div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

@@ -1,0 +1,9 @@
+<%# locals: (rows:) -%>
+<dl class="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
+  <% rows.each do |label, value| %>
+    <div class="grid grid-cols-3 gap-4 px-4 py-3 text-sm">
+      <dt class="text-gray-500"><%= label %></dt>
+      <dd class="col-span-2 font-medium"><%= value.presence || "—" %></dd>
+    </div>
+  <% end %>
+</dl>

@@ -1,0 +1,21 @@
+class Station < ApplicationRecord
+  acts_as_tenant :company
+  audited
+
+  has_many :users, dependent: :restrict_with_error
+
+  validates :name, presence: true, uniqueness: { scope: :company_id, case_sensitive: false }
+  validates :city, presence: true
+  validate :within_company_station_limit, on: :create
+
+  scope :active, -> { where(active: true) }
+  scope :ordered, -> { order(:name) }
+
+  private
+
+  def within_company_station_limit
+    return unless company&.station_limit_reached?
+
+    errors.add(:base, "Station limit reached (#{company.max_stations}). Contact support to add more stations.")
+  end
+end

@@ -1,0 +1,15 @@
+<%# locals: (headers:, empty: "Nothing here yet.") -%>
+<div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+  <table class="min-w-full divide-y divide-gray-200 text-sm">
+    <thead class="bg-gray-50">
+      <tr>
+        <% headers.each do |header| %>
+          <th scope="col" class="px-4 py-3 text-left font-medium text-gray-600 whitespace-nowrap"><%= header %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      <%= yield.presence || tag.tr(tag.td(empty, colspan: headers.size, class: "px-4 py-6 text-center text-gray-500")) %>
+    </tbody>
+  </table>
+</div>
