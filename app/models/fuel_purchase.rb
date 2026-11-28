@@ -1,6 +1,9 @@
 class FuelPurchase < ApplicationRecord
   include StationScoped
+  include MonthLockable
   audited
+
+  lock_by_month date: :purchased_on
 
   belongs_to :tank
   belongs_to :supplier
@@ -27,6 +30,13 @@ class FuelPurchase < ApplicationRecord
 
   def total_cost
     total_amount.to_d + freight_amount.to_d
+  end
+
+  # Cost of each litre that actually went into the tank (shortage and freight included).
+  def unit_cost
+    return 0.to_d unless received_litres.to_d.positive?
+
+    total_cost / received_litres.to_d
   end
 
   private

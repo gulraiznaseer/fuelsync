@@ -1,6 +1,8 @@
 <% content_for :title, "Reports" %>
 <div class="grid gap-4 sm:grid-cols-2">
   <% [
+       ["Profit", profit_reports_path, "Revenue, cost of fuel (moving average), stock gain/loss, expenses and net profit."],
+       ["Expenses", expenses_reports_path, "Expenses by category and by day."],
        ["Daily sales", daily_sales_reports_path, "Litres and amount per day and fuel, with credit, card and expected cash."],
        ["Stock movement", stock_movement_reports_path, "Per tank: opening, purchases, sales, returns, dip variance and closing stock."],
        ["Customer credit balances", credit_balances_reports_path, "What each credit customer owes on a date."],

@@ -22,11 +22,24 @@
 <% if @new_sale %>
   <div class="mb-6 rounded-lg border border-gray-200 bg-white p-4 no-print">
     <div class="mb-3 flex gap-2 text-sm">
-      <% [["Credit sale", "credit"], ["Card sale", "card"], ["Tank return", "return"]].each do |label, method| %>
+      <% tabs = [["Credit sale", "credit"], ["Card sale", "card"], ["Tank return", "return"]] %>
+      <% tabs << ["Expense from cash", "expense"] if @new_expense %>
+      <% tabs.each do |label, method| %>
         <%= link_to label, shift_path(@shift, method: method), class: "rounded-md px-3 py-1 #{(params[:method].presence || 'credit') == method ? 'bg-slate-800 text-white' : 'border border-gray-300'}" %>
       <% end %>
     </div>
     <% method = params[:method].presence || "credit" %>
+    <% if method == "expense" && @new_expense %>
+      <%= form_with model: @new_expense, url: expenses_path, class: "grid gap-3 sm:grid-cols-2 lg:grid-cols-4", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+        <%= f.hidden_field :client_uuid %>
+        <%= f.hidden_field :shift_id %>
+        <%= form_field f, :expense_category_id, as: :select, label: "Category", choices: ExpenseCategory.active.ordered.pluck(:name, :id), include_blank: "Select category" %>
+        <%= form_field f, :amount, as: :number_field, step: "0.01", min: "0.01" %>
+        <div class="sm:col-span-2"><%= form_field f, :description, placeholder: "e.g. Tea for staff" %></div>
+        <div class="sm:col-span-2 lg:col-span-4"><%= f.submit "Record expense", class: "rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 cursor-pointer" %>
+          <span class="ml-2 text-xs text-gray-500">Paid from this shift's cash — lowers expected cash.</span></div>
+      <% end %>
+    <% else %>
     <%= form_with model: @new_sale, url: shift_sales_path(@shift), class: "grid gap-3 sm:grid-cols-2 lg:grid-cols-4",
           data: { controller: "review sale-calc", action: "submit->review#intercept" } do |f| %>
       <%= f.hidden_field :client_uuid %>
@@ -52,6 +65,7 @@
         <span class="text-sm text-gray-600" data-sale-calc-target="output"></span>
       </div>
     <% end %>
+    <% end %>
   </div>
 <% end %>
 
@@ -73,6 +87,19 @@
       <td class="px-4 py-3 whitespace-nowrap"><%= money(sale.amount) %></td>
       <td class="px-4 py-3 text-right no-print"><%= link_to "Edit", edit_sale_path(sale), class: "text-sky-700 hover:underline" if can?(:update, sale) %></td>
     </tr>
+  <% end %>
+<% end %>
+
+<% if @expenses.any? %>
+  <h2 class="mt-6 mb-2 text-sm font-semibold">Expenses paid from shift cash</h2>
+  <%= render layout: "shared/table", locals: { headers: ["Category", "Description", "Amount"] } do %>
+    <% @expenses.each do |expense| %>
+      <tr>
+        <td class="px-4 py-3"><%= expense.expense_category.name %></td>
+        <td class="px-4 py-3 text-gray-600"><%= expense.description %></td>
+        <td class="px-4 py-3 whitespace-nowrap"><%= money(expense.amount) %></td>
+      </tr>
+    <% end %>
   <% end %>
 <% end %>
 

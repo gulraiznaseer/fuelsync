@@ -1,0 +1,15 @@
+<%= form_with model: expense, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+  <%= render "shared/form_errors", record: expense %>
+  <%= f.hidden_field :client_uuid if expense.new_record? %>
+  <% if expense.new_record? && !current_user.station_role? %>
+    <%= form_field f, :station_id, as: :select, label: "Station", choices: station_choices_for_context, include_blank: "Select station" %>
+  <% elsif expense.station %>
+    <p class="text-sm text-gray-600">Station: <strong><%= expense.station.name %></strong><%= " · paid from shift cash" if expense.from_shift_cash? %></p>
+  <% end %>
+  <%= form_field f, :expense_category_id, as: :select, label: "Category", choices: ExpenseCategory.active.ordered.pluck(:name, :id), include_blank: "Select category" %>
+  <%= form_field f, :amount, as: :number_field, step: "0.01", min: "0.01" %>
+  <%= form_field f, :spent_on, as: :date_field, label: "Date", max: Time.zone.today %>
+  <%= form_field f, :description, placeholder: "e.g. Tea for staff, LESCO bill Nov" %>
+  <p class="text-xs text-gray-500">Freight entered on a fuel purchase is already part of fuel cost — don't add it here again.</p>
+  <%= render "shared/form_actions", form: f, cancel_path: expenses_path %>
+<% end %>

@@ -2,7 +2,12 @@
 # it is reduced once at shift close from the meters.
 class Sale < ApplicationRecord
   acts_as_tenant :company
+  include MonthLockable
   audited
+
+  lock_by_month date: :period_date, column: nil
+
+  delegate :station, to: :shift, allow_nil: true
 
   belongs_to :shift
   belongs_to :nozzle
@@ -26,6 +31,10 @@ class Sale < ApplicationRecord
   before_validation { self.company = shift.station&.company if shift }
 
   scope :recent_first, -> { order(occurred_at: :desc, id: :desc) }
+
+  def period_date
+    shift&.price_date
+  end
 
   def tank_return?
     credit? && customer&.tank_return?

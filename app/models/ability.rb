@@ -11,9 +11,9 @@ class Ability
     can :read, User, id: user.id
     can :read, FuelType
     # Master records are deactivated instead of deleted.
-    cannot :destroy, [ Company, Station, User, FuelType, Supplier, Tank, Nozzle, CardMachine, Customer ]
+    cannot :destroy, [ Company, Station, User, FuelType, Supplier, Tank, Nozzle, CardMachine, Customer, ExpenseCategory ]
     # Saved transactions are edited/deleted only by users allowed to modify records.
-    cannot [ :update, :destroy ], [ FuelPurchase, TankReading, SupplierPayment, Sale, Payment ] unless user.can_modify_records?
+    cannot [ :update, :destroy ], [ FuelPurchase, TankReading, SupplierPayment, Sale, Payment, Expense ] unless user.can_modify_records?
     # Prices already in effect were used by shifts; only future prices can change.
     cannot [ :update, :destroy ], FuelPrice do |price|
       !price.future?
@@ -42,6 +42,7 @@ class Ability
     can :read, StockMovement, company_id: user.company_id
     can :manage, [ FuelPrice, Nozzle, CardMachine, Customer, Payment, Sale, StaffDue ], company_id: user.company_id
     can %i[read create close], Shift, company_id: user.company_id
+    can :manage, [ Expense, ExpenseCategory, MonthClosing ], company_id: user.company_id
     can :read, :reports
   end
 
@@ -62,6 +63,9 @@ class Ability
     can %i[read create close], Shift, station_id: user.station_id
     can :manage, Sale, shift: { station_id: user.station_id }
     can %i[read settle], StaffDue, station_id: user.station_id
+    can :manage, Expense, station_id: user.station_id
+    can :read, ExpenseCategory, company_id: user.company_id
+    can :read, MonthClosing, station_id: user.station_id
     can :read, :reports
   end
 
@@ -76,5 +80,9 @@ class Ability
     can :create, Sale, shift: { user_id: user.id, ended_at: nil }
     can :update, Sale, shift: { user_id: user.id } # only effective if granted can_modify_records
     can :read, StaffDue, user_id: user.id
+    # Only expenses paid from their own open shift's cash.
+    can :create, Expense, shift: { user_id: user.id, ended_at: nil }
+    can :read, Expense, shift: { user_id: user.id }
+    can :read, ExpenseCategory, company_id: user.company_id
   end
 end

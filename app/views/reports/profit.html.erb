@@ -1,0 +1,36 @@
+<% content_for :title, "Profit" %>
+<%= render "header", path: profit_reports_path %>
+<p class="mb-3 text-xs text-gray-500">Moving average cost per tank. Revenue and cost from closed shifts (by shift start date); tank returns excluded. Stock gain/loss from dips.</p>
+
+<% totals = @report.totals %>
+<div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <%= render "shared/stat", label: "Revenue", value: money(totals[:revenue]), hint: litres(totals[:litres]) %>
+  <%= render "shared/stat", label: "Gross profit", value: money(totals[:gross_profit]), hint: "after cost of fuel" %>
+  <%= render "shared/stat", label: "Expenses", value: money(totals[:expenses]), hint: "Stock gain/loss #{money(totals[:stock_variance])}" %>
+  <%= render "shared/stat", label: "Net profit", value: money(totals[:net_profit]), tone: (totals[:net_profit].negative? ? "bad" : nil) %>
+</div>
+
+<% @report.rows.each do |row| %>
+  <h2 class="mb-2 text-sm font-semibold"><%= row.station.name %></h2>
+  <%= render layout: "shared/table", locals: { headers: ["Fuel", "Litres sold", "Revenue", "Cost of sales", "Gross profit", "Per litre", "Stock gain/loss"], empty: "No closed shifts in this period." } do %>
+    <% row.fuel_rows.each do |fuel| %>
+      <tr>
+        <td class="px-4 py-3 font-medium"><%= fuel.fuel_type %></td>
+        <td class="px-4 py-3 whitespace-nowrap"><%= litres(fuel.litres) %></td>
+        <td class="px-4 py-3 whitespace-nowrap"><%= money(fuel.revenue) %></td>
+        <td class="px-4 py-3 whitespace-nowrap"><%= money(fuel.cost) %></td>
+        <td class="px-4 py-3 whitespace-nowrap font-medium"><%= money(fuel.gross_profit) %></td>
+        <td class="px-4 py-3 whitespace-nowrap"><%= money(fuel.margin_per_litre) %></td>
+        <td class="px-4 py-3 whitespace-nowrap <%= 'text-red-700' if fuel.stock_variance.negative? %>"><%= money(fuel.stock_variance) %></td>
+      </tr>
+    <% end %>
+  <% end %>
+  <div class="mt-3 mb-8 max-w-md">
+    <%= render "shared/detail", rows: [
+          ["Gross profit", money(row.gross_profit)],
+          ["Stock gain / loss", money(row.stock_variance)],
+          ["Expenses", link_to("− #{money(row.expenses)}", expenses_reports_path(station_id: row.station.id, from: date_from, to: date_to), class: "hover:underline")],
+          ["Net profit", tag.strong(money(row.net_profit), class: row.net_profit.negative? ? "text-red-700" : "text-emerald-700")]
+        ] %>
+  </div>
+<% end %>

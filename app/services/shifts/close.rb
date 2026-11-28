@@ -70,7 +70,7 @@ module Shifts
       @shift.update!(
         ended_at: Time.current, closed_by: @user, notes: [ @shift.notes, @notes ].compact_blank.join("\n").presence,
         meter_litres: rec.meter_litres, meter_amount: rec.meter_amount, credit_amount: rec.credit_amount,
-        card_amount: rec.card_amount, expected_cash: rec.expected_cash, cash_submitted: @cash_submitted.to_d,
+        card_amount: rec.card_amount, expense_amount: rec.expense_amount, expected_cash: rec.expected_cash, cash_submitted: @cash_submitted.to_d,
         cash_difference: rec.cash_difference(@cash_submitted)
       )
     end

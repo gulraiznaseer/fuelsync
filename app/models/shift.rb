@@ -1,6 +1,9 @@
 class Shift < ApplicationRecord
   include StationScoped
+  include MonthLockable
   audited
+
+  lock_by_month date: :price_date
 
   belongs_to :user
   belongs_to :opened_by, class_name: "User"
@@ -8,6 +11,7 @@ class Shift < ApplicationRecord
   has_many :nozzle_readings, dependent: :destroy
   has_many :nozzles, through: :nozzle_readings
   has_many :sales, dependent: :restrict_with_error
+  has_many :expenses, dependent: :restrict_with_error
   has_one :staff_due, dependent: :nullify
 
   validates :started_at, :price_date, presence: true

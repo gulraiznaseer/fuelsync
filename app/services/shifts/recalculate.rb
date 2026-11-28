@@ -15,7 +15,7 @@ module Shifts
 
       rec = Reconciliation.new(@shift)
       difference = rec.cash_difference(@shift.cash_submitted)
-      @shift.update!(credit_amount: rec.credit_amount, card_amount: rec.card_amount,
+      @shift.update!(credit_amount: rec.credit_amount, card_amount: rec.card_amount, expense_amount: rec.expense_amount,
                      expected_cash: rec.expected_cash, cash_difference: difference)
       sync_due(difference)
     end

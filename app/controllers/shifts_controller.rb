@@ -15,9 +15,11 @@ class ShiftsController < ApplicationController
   def show
     @reconciliation = @shift.reconciliation
     @sales = @shift.sales.includes(:customer, :card_machine, :nozzle).recent_first
+    @expenses = @shift.expenses.includes(:expense_category).order(:id)
     return unless @shift.open? && can?(:create, Sale.new(shift: @shift))
 
     @new_sale = Sale.new(payment_method: params[:method].presence_in(%w[credit card]) || "credit", client_uuid: SecureRandom.uuid)
+    @new_expense = Expense.new(shift: @shift, client_uuid: SecureRandom.uuid) if can?(:create, Expense.new(shift: @shift, station: @shift.station))
   end
 
   def new

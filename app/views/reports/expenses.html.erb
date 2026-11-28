@@ -1,0 +1,24 @@
+<% content_for :title, "Expenses report" %>
+<%= render "header", path: expenses_reports_path %>
+<div class="grid gap-6 lg:grid-cols-2">
+  <section>
+    <h2 class="mb-2 text-sm font-semibold">By category</h2>
+    <%= render layout: "shared/table", locals: { headers: ["Category", "Amount"], empty: "No expenses." } do %>
+      <% @report.by_category.each do |name, amount| %>
+        <tr><td class="px-4 py-3"><%= name %></td><td class="px-4 py-3 font-medium"><%= money(amount) %></td></tr>
+      <% end %>
+      <% if @report.by_category.any? %>
+        <tr class="bg-gray-50 font-semibold"><td class="px-4 py-3">Total</td><td class="px-4 py-3"><%= money(@report.total) %></td></tr>
+      <% end %>
+    <% end %>
+    <p class="mt-2 text-xs text-gray-500">Of which paid from shift cash: <%= money(@report.from_shift_cash) %></p>
+  </section>
+  <section>
+    <h2 class="mb-2 text-sm font-semibold">By day</h2>
+    <%= render layout: "shared/table", locals: { headers: ["Date", "Amount"], empty: "No expenses." } do %>
+      <% @report.by_day.each do |date, amount| %>
+        <tr><td class="px-4 py-3"><%= fmt_date(date) %></td><td class="px-4 py-3"><%= money(amount) %></td></tr>
+      <% end %>
+    <% end %>
+  </section>
+</div>

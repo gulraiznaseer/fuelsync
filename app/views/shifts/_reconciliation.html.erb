@@ -23,6 +23,7 @@
           ["Meter amount", money(shift.meter_amount)],
           ["Less credit sales", money(shift.credit_amount)],
           ["Less card sales", money(shift.card_amount)],
+          ["Less expenses from cash", money(shift.expense_amount)],
           ["Expected cash", tag.strong(money(shift.expected_cash))],
           ["Cash handed over", tag.strong(money(shift.cash_submitted))],
           ["Difference", cash_difference_label(shift.cash_difference)]

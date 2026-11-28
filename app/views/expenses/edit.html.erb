@@ -1,0 +1,5 @@
+<% content_for :title, "Edit expense" %>
+<% content_for :actions do %>
+  <%= render "shared/delete_button", path: expense_path(@expense), confirm: "Delete this expense?" if can?(:destroy, @expense) %>
+<% end %>
+<%= render "form", expense: @expense %>

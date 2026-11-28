@@ -149,3 +149,12 @@ Confirmed decisions. Update this file whenever a new decision is confirmed.
 ## Changes after Phase 4
 - **Pumps removed.** Nozzles belong directly to a station and a tank; nozzle names are unique per station.
 - Deployment (Mina, production config) postponed; testing locally for now.
+
+## Month lock, profit, expenses (Phase 5)
+- **Month lock** per station, closed by admin only. Once closed, nobody (incl. admin) can add/edit/delete purchases, dips, shifts, sales, payments or expenses dated in that month. Admin can reopen with a reason (logged). A month can't be closed while it has open shifts, or before it has ended. Supplier payments (company-wide) lock when every active station has closed that month.
+- **Cost method: moving weighted average** per tank, recalculated after every delivery. Purchase cost per received litre = (invoice litres × rate + freight) ÷ received litres. Opening stock needs a cost per litre. Dip gains/losses and tank returns are valued at the tank's current average cost. Calculated by replaying the stock ledger, so edits are always reflected.
+- **Profit report**: revenue (meter amount, minus tank returns) − cost of fuel sold = gross profit; minus dip stock loss/gain; minus expenses = **net profit**. Per station and fuel, any date range, CSV + print. No dealer-margin estimate.
+- **Expenses**: editable categories per company (defaults: Driver tips, Shipping, Electricity, Solar, Salaries & wages, Tea & food, Repairs, Other). Fields: station, category, amount, date, description (no receipt photos in v1).
+- Expenses **paid from shift cash** are linked to the shift and reduce its expected cash. Attendants may record only these; managers/admins record any expense.
+- Freight on purchases is part of fuel cost — not entered again as an expense.
+- Expense edits follow the same permission and month-lock rules. Expense report by category and day, CSV + print.

@@ -18,6 +18,11 @@
       <%= f.number_field :opening_stock, value: params.dig(:tank, :opening_stock), step: "0.01", min: "0", class: ::FieldsHelper::INPUT_CLASSES %>
       <p class="text-xs text-gray-500">Fuel already in the tank today. Leave blank if empty.</p>
     </div>
+    <div class="space-y-1">
+      <%= f.label :opening_cost, "Opening stock cost per litre", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.number_field :opening_cost, value: params.dig(:tank, :opening_cost), step: "0.01", min: "0", class: ::FieldsHelper::INPUT_CLASSES %>
+      <p class="text-xs text-gray-500">What you paid per litre for that fuel. Needed for profit.</p>
+    </div>
   <% end %>
   <%= form_field f, :active, as: :check_box %>
   <%= render "shared/form_actions", form: f, cancel_path: tank.persisted? ? tank_path(tank) : tanks_path %>

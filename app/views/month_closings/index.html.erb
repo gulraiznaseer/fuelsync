@@ -1,0 +1,33 @@
+<% content_for :title, "Month closing" %>
+<%= render "shared/station_picker", path: month_closings_path %>
+<p class="mb-4 max-w-3xl text-sm text-gray-600">
+  Closing a month locks it: nobody can add, edit or delete purchases, dips, shifts, sales, payments or expenses dated in that month.
+  Before closing: dip every tank, close all shifts, and check the reports.
+</p>
+
+<% @stations.each do |station| %>
+  <h2 class="mt-6 mb-2 text-sm font-semibold"><%= station.name %></h2>
+  <%= render layout: "shared/table", locals: { headers: ["Month", "Status", "Closed by", ""] } do %>
+    <% @months.each do |month| %>
+      <% closing = @closings[[station.id, month]] %>
+      <tr>
+        <td class="px-4 py-3 font-medium"><%= month.strftime("%B %Y") %></td>
+        <td class="px-4 py-3"><%= closing ? status_badge(false, off: "🔒 Closed") : status_badge(true, on: "Open") %></td>
+        <td class="px-4 py-3 text-gray-600"><%= "#{closing.closed_by.name} · #{fmt_date(closing.closed_at)}" if closing %></td>
+        <td class="px-4 py-3 text-right">
+          <% if closing && can?(:destroy, closing) %>
+            <%= form_with url: month_closing_path(closing), method: :delete, class: "flex justify-end gap-2" do |f| %>
+              <%= hidden_field_tag :return_station_id, params[:station_id] %>
+              <%= text_field_tag :reason, nil, placeholder: "Reason to reopen", required: true, class: "#{::FieldsHelper::INPUT_CLASSES} max-w-xs", aria: { label: "Reason to reopen #{month.strftime('%B %Y')}" } %>
+              <%= f.submit "Reopen", class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer", data: { turbo_confirm: "Reopen #{month.strftime('%B %Y')}? Records can be changed again." } %>
+            <% end %>
+          <% elsif !closing && can?(:create, MonthClosing.new(station: station, company_id: station.company_id)) %>
+            <%= button_to "Close month", month_closings_path(station_id: station.id, month: month.iso8601, return_station_id: params[:station_id]),
+                  class: "rounded-md bg-slate-800 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700",
+                  form: { data: { turbo_confirm: "Close #{month.strftime('%B %Y')} for #{station.name}? It will be locked." } } %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  <% end %>
+<% end %>

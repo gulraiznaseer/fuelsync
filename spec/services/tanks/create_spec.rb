@@ -13,13 +13,19 @@ RSpec.describe Tanks::Create do
   end
 
   it "records opening stock in the ledger" do
-    described_class.call(tank: tank, opening_stock: "3500.5", user: user)
+    described_class.call(tank: tank, opening_stock: "3500.5", opening_cost: "258", user: user)
     expect(tank.reload.current_stock_litres).to eq(BigDecimal("3500.5"))
-    expect(tank.stock_movements.last).to have_attributes(kind: "opening", quantity_litres: BigDecimal("3500.5"))
+    expect(tank.stock_movements.last).to have_attributes(kind: "opening", quantity_litres: BigDecimal("3500.5"), unit_cost: 258)
+  end
+
+  it "requires a cost for opening stock" do
+    result = described_class.call(tank: tank, opening_stock: "100", user: user)
+    expect(result).to be_failure
+    expect(result.errors.join).to include("cost per litre")
   end
 
   it "rejects opening stock above capacity and saves nothing" do
-    result = described_class.call(tank: tank, opening_stock: "10001", user: user)
+    result = described_class.call(tank: tank, opening_stock: "10001", opening_cost: "250", user: user)
     expect(result).to be_failure
     expect(Tank.count).to eq(0)
   end

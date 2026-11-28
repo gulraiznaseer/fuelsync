@@ -17,6 +17,16 @@ class ReportsController < ApplicationController
     respond_with_report("stock-movement")
   end
 
+  def profit
+    @report = ProfitReport.new(stations: report_stations, from: date_from, to: date_to)
+    respond_with_report("profit")
+  end
+
+  def expenses
+    @report = ExpenseReport.new(stations: report_stations, from: date_from, to: date_to)
+    respond_with_report("expenses")
+  end
+
   def credit_balances
     @report = CreditBalancesReport.new(stations: report_stations, as_of: as_of, include_zero: params[:include_zero] == "1")
     respond_with_report("credit-balances")

@@ -7,7 +7,7 @@ RSpec.describe "Tanks" do
   let(:fuel_type) { create(:fuel_type) }
   let!(:tank) { create(:tank, station: station, label: "Mine") }
   let!(:other_tank) { create(:tank, station: other_station, label: "Theirs") }
-  let(:params) { { tank: { station_id: other_station.id, fuel_type_id: fuel_type.id, label: "New", capacity_litres: 15_000, opening_stock: "1000" } } }
+  let(:params) { { tank: { station_id: other_station.id, fuel_type_id: fuel_type.id, label: "New", capacity_litres: 15_000, opening_stock: "1000", opening_cost: "260" } } }
 
   context "as manager" do
     before { sign_in(create(:user, :manager, station: station)) }

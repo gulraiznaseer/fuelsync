@@ -45,12 +45,12 @@ ActiveRecord::Base.transaction do
     travel_to(start) do
       # Tanks with opening stock
       @tanks = {
-        petrol => [ "Tank 1", 25_000, 9_000 ],
-        hi_octane => [ "Tank 2", 15_000, 6_000 ],
-        diesel => [ "Tank 3", 25_000, 12_000 ]
-      }.to_h do |fuel, (label, capacity, opening)|
+        petrol => [ "Tank 1", 25_000, 9_000, 258.40 ],
+        hi_octane => [ "Tank 2", 15_000, 6_000, 279.90 ],
+        diesel => [ "Tank 3", 25_000, 12_000, 264.70 ]
+      }.to_h do |fuel, (label, capacity, opening, cost)|
         tank = Tank.new(station: station, fuel_type: fuel, label: label, capacity_litres: capacity)
-        ok!(Tanks::Create.call(tank: tank, opening_stock: opening, user: admin), "tank #{label}")
+        ok!(Tanks::Create.call(tank: tank, opening_stock: opening, opening_cost: cost, user: admin), "tank #{label}")
         [ fuel, tank ]
       end
 
@@ -71,6 +71,7 @@ ActiveRecord::Base.transaction do
       @pso = Supplier.create!(name: "PSO", phone: "0800-03000")
       @shell = Supplier.create!(name: "Shell Pakistan", phone: "0800-74355")
       @hbl = CardMachine.create!(station: station, bank_name: "HBL", terminal_id: "HBL-77812")
+      @categories = ExpenseCategory.all.index_by(&:name)
       @customers = [
         Customer.create!(station: station, name: "Ali Transport", phone: "0300-1112233"),
         Customer.create!(station: station, name: "City Taxi Service", phone: "0321-4445566")
@@ -109,12 +110,15 @@ ActiveRecord::Base.transaction do
           record.call(payment_method: "card", card_machine_id: @hbl.id, invoice_number: (invoice += 1).to_s,
                       batch_number: "B#{days_ago}", amount: random.rand(20..80) * 100)
           record.call(payment_method: "credit", customer_id: Customer.tank_return_for(station).id, litres: 5) if days_ago == 3
+          # Tea paid from the attendant's cash drawer
+          ok!(Expenses::Record.call(expense: Expense.new(shift: shift, station: station, expense_category: @categories["Tea & food"],
+                                                         amount: random.rand(3..8) * 100, description: "Tea for staff"), user: person), "shift expense")
         end
 
         travel_to(day + 20.hours) do
           closing = shift.nozzle_readings.to_h { |r| [ r.id, r.opening_meter + random.rand(250..700) ] }
           meter_amount = shift.nozzle_readings.sum { |r| ((closing[r.id] - r.opening_meter) * r.rate_per_litre).round(2) }
-          expected = meter_amount - shift.sales.sum(:amount)
+          expected = meter_amount - shift.sales.sum(:amount) - shift.expenses.sum(:amount)
           shortage = [ 0, 0, 0, 500, 0, 1_200 ].sample(random: random)
           ok!(Shifts::Close.call(shift: shift.reload, closing_meters: closing, cash_submitted: expected - shortage, user: person), "close shift")
         end
@@ -128,6 +132,16 @@ ActiveRecord::Base.transaction do
       ok! Payments::Record.call(payment: @customers.first.payments.build(amount: 15_000, paid_on: Time.zone.today, payment_method: "bank_transfer",
                                                                       reference: "IBFT-55120"), user: manager), "payment"
       SupplierPayment.create!(supplier: @pso, amount: 2_000_000, paid_on: Time.zone.today, bank_reference: "HBL-TRX-90021", recorded_by: admin)
+    end
+
+    # Office expenses paid by the owner/manager
+    [ [ 6, "Electricity", 48_500, "LESCO bill (October)" ], [ 5, "Driver tips", 1_000, "PSO tanker driver" ],
+      [ 4, "Repairs", 6_500, "Nozzle 3 hose replaced" ], [ 2, "Driver tips", 1_000, "Shell tanker driver" ],
+      [ 1, "Salaries & wages", 120_000, "November salaries (4 staff)" ] ].each do |days_ago, category, amount, note|
+      travel_to(days_ago.days.ago.beginning_of_day + 11.hours) do
+        ok!(Expenses::Record.call(expense: Expense.new(station: station, expense_category: @categories[category], amount: amount,
+                                                       spent_on: Time.zone.today, description: note), user: manager), "expense")
+      end
     end
 
     # Today: one shift open right now

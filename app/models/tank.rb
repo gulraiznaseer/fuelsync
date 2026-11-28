@@ -37,7 +37,11 @@ class Tank < ApplicationRecord
 
   # The only way stock changes. Call inside a transaction on a locked tank (`tank.lock!`).
   # quantity is signed: + adds stock, - removes it.
-  def apply_movement!(quantity, kind:, source: nil, user: nil, occurred_at: Time.current, note: nil)
+  def costing
+    TankCosting.new(self)
+  end
+
+  def apply_movement!(quantity, kind:, source: nil, user: nil, occurred_at: Time.current, note: nil, unit_cost: nil)
     quantity = quantity.to_d
     new_stock = current_stock_litres + quantity
     raise StockError, "Not enough stock in #{label}: #{current_stock_litres.to_s('F')} L available" if new_stock.negative?
@@ -46,7 +50,7 @@ class Tank < ApplicationRecord
     update_column(:current_stock_litres, new_stock)
     stock_movements.create!(
       company_id: company_id, kind: kind, quantity_litres: quantity, balance_after_litres: new_stock,
-      source: source, created_by: user, occurred_at: occurred_at, note: note
+      source: source, created_by: user, occurred_at: occurred_at, note: note, unit_cost: unit_cost
     )
   end
 

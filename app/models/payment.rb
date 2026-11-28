@@ -2,7 +2,12 @@ class Payment < ApplicationRecord
   METHODS = { cash: "cash", bank_transfer: "bank_transfer", cheque: "cheque", online: "online" }.freeze
 
   acts_as_tenant :company
+  include MonthLockable
   audited
+
+  lock_by_month date: :paid_on
+
+  delegate :station, to: :customer, allow_nil: true
 
   belongs_to :customer
   belongs_to :received_by, class_name: "User"

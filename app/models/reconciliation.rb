@@ -28,8 +28,9 @@ class Reconciliation
   def meter_amount = lines.sum(0.to_d, &:meter_amount)
   def credit_amount = shift.sales.credit.sum(:amount)
   def card_amount = shift.sales.card.sum(:amount)
+  def expense_amount = shift.expenses.sum(:amount)
   def tank_return_litres = shift.sales.credit.joins(:customer).where(customers: { system_kind: Customer::TANK_RETURN }).sum(:litres)
-  def expected_cash = meter_amount - credit_amount - card_amount
+  def expected_cash = meter_amount - credit_amount - card_amount - expense_amount
   def flagged? = lines.any?(&:flagged?)
 
   def cash_difference(cash_submitted)

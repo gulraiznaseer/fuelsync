@@ -37,8 +37,14 @@ Rails.application.routes.draw do
     patch :settle, on: :member
   end
 
+  resources :expense_categories, path: "expense-categories", except: %i[show destroy]
+  resources :expenses, except: :show
+  resources :month_closings, path: "month-closing", only: %i[index create destroy]
+
   resources :reports, only: :index do
     collection do
+      get :profit
+      get :expenses
       get :daily_sales, path: "daily-sales"
       get :stock_movement, path: "stock-movement"
       get :credit_balances, path: "credit-balances"

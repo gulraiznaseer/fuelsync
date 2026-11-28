@@ -9,6 +9,7 @@ class TanksController < ApplicationController
 
   def show
     @pagy, @movements = pagy(@tank.stock_movements.includes(:created_by).recent_first)
+    @costing = @tank.costing
   end
 
   def new
@@ -20,7 +21,8 @@ class TanksController < ApplicationController
     @tank.station = current_user.station if current_user.manager?
     authorize! :create, @tank
 
-    result = Tanks::Create.call(tank: @tank, opening_stock: params.dig(:tank, :opening_stock), user: current_user)
+    result = Tanks::Create.call(tank: @tank, opening_stock: params.dig(:tank, :opening_stock),
+                                opening_cost: params.dig(:tank, :opening_cost), user: current_user)
     if result.success?
       redirect_to @tank, notice: "Tank created."
     else

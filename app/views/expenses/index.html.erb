@@ -1,0 +1,27 @@
+<% content_for :title, "Expenses" %>
+<% content_for :actions do %>
+  <%= link_to "Add expense", new_expense_path(station_id: current_station&.id), class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, Expense) && !current_user.attendant? %>
+<% end %>
+
+<%= date_filter expenses_path, extra: ->(f) {
+      safe_join([
+        (f.select(:station_id, station_choices_for_context, { include_blank: "All stations", selected: current_station&.id }, class: ::FieldsHelper::INPUT_CLASSES) unless current_user.station_role?),
+        f.select(:category_id, ExpenseCategory.ordered.pluck(:name, :id), { include_blank: "All categories", selected: params[:category_id] }, class: ::FieldsHelper::INPUT_CLASSES)
+      ].compact)
+    } %>
+
+<%= render layout: "shared/table", locals: { headers: ["Date", "Category", "Description", "Station", "Paid from", "Amount", ""], empty: "No expenses in this period." } do %>
+  <% @expenses.each do |expense| %>
+    <tr>
+      <td class="px-4 py-3 whitespace-nowrap"><%= fmt_date(expense.spent_on) %></td>
+      <td class="px-4 py-3"><%= expense.expense_category.name %></td>
+      <td class="px-4 py-3 text-gray-600"><%= expense.description %></td>
+      <td class="px-4 py-3"><%= expense.station.name %></td>
+      <td class="px-4 py-3"><%= expense.from_shift_cash? ? link_to("Shift cash", shift_path(expense.shift_id), class: "text-sky-700 hover:underline") : "Office" %></td>
+      <td class="px-4 py-3 whitespace-nowrap font-medium"><%= money(expense.amount) %></td>
+      <td class="px-4 py-3 text-right"><%= link_to "Edit", edit_expense_path(expense), class: "text-sky-700 hover:underline" if can?(:update, expense) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<p class="mt-3 text-sm">Total: <strong><%= money(@total) %></strong></p>
+<%= render "shared/pagination", pagy: @pagy %>

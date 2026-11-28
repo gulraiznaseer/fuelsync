@@ -1,6 +1,11 @@
 class TankReading < ApplicationRecord
   acts_as_tenant :company
+  include MonthLockable
   audited
+
+  lock_by_month date: :read_at
+
+  delegate :station, to: :tank, allow_nil: true
 
   belongs_to :tank
   belongs_to :recorded_by, class_name: "User"

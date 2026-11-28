@@ -10,6 +10,8 @@ class Station < ApplicationRecord
   has_many :card_machines, dependent: :restrict_with_error
   has_many :customers, dependent: :restrict_with_error
   has_many :shifts, dependent: :restrict_with_error
+  has_many :expenses, dependent: :restrict_with_error
+  has_many :month_closings, dependent: :restrict_with_error
 
   validates :name, presence: true, uniqueness: { scope: :company_id, case_sensitive: false }
   validates :city, presence: true
