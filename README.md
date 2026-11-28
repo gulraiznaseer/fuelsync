@@ -3,7 +3,7 @@
 Multi-company fuel station management (SaaS) — stock, shifts, sales, credit customers and reports.
 
 ## Requirements
-- Ruby 3.4.12 (see `.ruby-version`)
+- Ruby 3.4.13 (see `.ruby-version`)
 - PostgreSQL 14+
 - Google Chrome (for JavaScript system specs)
 

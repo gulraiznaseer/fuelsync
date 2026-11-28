@@ -8,7 +8,7 @@ Confirmed decisions. Update this file whenever a new decision is confirmed.
 - Offline groundwork built in now: client-generated UUIDs on sales, shifts, readings, payments; `occurred_at` + `created_at` timestamps; idempotent service objects.
 
 ## Stack
-- Ruby 3.4.12 (run via `rvm 3.4.12 do`), Rails 8.1.4, PostgreSQL.
+- Ruby 3.4.13 (run via `rvm 3.4.13 do`; upgraded from 3.4.12 for CVE-2026-132825), Rails 8.1.4, PostgreSQL.
 - Bigint primary keys; single database with `station_id` scoping.
 - Decimals only: litres `decimal(12,3)`, money `decimal(14,2)`, price per litre `decimal(10,2)`.
 - Validations in models **and** DB check constraints.
@@ -100,3 +100,13 @@ Confirmed decisions. Update this file whenever a new decision is confirmed.
 - Passwords min 8 chars. Admin resets anyone in company; manager resets own attendants.
 - Users are deactivated, never deleted.
 - Login by email only; phone stored on profile.
+
+## Purchase module (Phase 2)
+- Purchase total = invoice litres × rate. Tank stock increases by **received** litres.
+- A purchase that would overfill the tank (stock + received > capacity) is blocked.
+- Purchase date may be today or in the past, never in the future.
+- **Only managers** enter dips (admins can too, as company owners).
+- Suppliers are shared across all stations of a company.
+- Supplier balance = purchases − supplier payments.
+- Supplier payments (amount, date, bank reference, notes) are recorded by **admins only**.
+- Optional freight cost on purchases, not included in the per-litre rate.
