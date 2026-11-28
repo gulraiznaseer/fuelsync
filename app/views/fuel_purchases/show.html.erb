@@ -1,0 +1,23 @@
+<% content_for :title, "Purchase #{@fuel_purchase.invoice_number.presence || "##{@fuel_purchase.id}"}" %>
+<% content_for :actions do %>
+  <%= link_to "Edit", edit_fuel_purchase_path(@fuel_purchase), class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50" if can?(:update, @fuel_purchase) %>
+  <%= render "shared/delete_button", path: fuel_purchase_path(@fuel_purchase) if can?(:destroy, @fuel_purchase) %>
+<% end %>
+
+<div class="max-w-2xl">
+  <%= render "shared/detail", rows: [
+        ["Date", fmt_date(@fuel_purchase.purchased_on)],
+        ["Station / Tank", "#{@fuel_purchase.station.name} / #{@fuel_purchase.tank.name}"],
+        ["Supplier", link_to(@fuel_purchase.supplier.name, @fuel_purchase.supplier, class: "text-sky-700 hover:underline")],
+        ["Invoice number", @fuel_purchase.invoice_number],
+        ["Invoice litres", litres(@fuel_purchase.invoice_litres)],
+        ["Received litres", litres(@fuel_purchase.received_litres)],
+        ["Shortage", (@fuel_purchase.shortage_litres.zero? ? "None" : tag.span(litres(@fuel_purchase.shortage_litres), class: "text-red-700"))],
+        ["Rate per litre", money(@fuel_purchase.rate_per_litre)],
+        ["Total amount", money(@fuel_purchase.total_amount)],
+        ["Freight", money(@fuel_purchase.freight_amount)],
+        ["Total cost", tag.strong(money(@fuel_purchase.total_cost))],
+        ["Notes", @fuel_purchase.notes],
+        ["Recorded by", "#{@fuel_purchase.created_by.name} · #{fmt_time(@fuel_purchase.created_at)}"]
+      ] %>
+</div>

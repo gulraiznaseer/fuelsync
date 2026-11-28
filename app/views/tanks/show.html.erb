@@ -1,0 +1,26 @@
+<% content_for :title, "#{@tank.label} · #{@tank.fuel_type.name}" %>
+<% content_for :actions do %>
+  <%= link_to "Record dip", new_tank_reading_path(tank_id: @tank.id), class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50" if can?(:create, TankReading.new(tank: @tank)) %>
+  <%= link_to "Record purchase", new_fuel_purchase_path(tank_id: @tank.id), class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, FuelPurchase.new(station: @tank.station, company_id: @tank.company_id)) %>
+  <%= link_to "Edit", edit_tank_path(@tank), class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50" if can?(:update, @tank) %>
+<% end %>
+
+<div class="mb-6 rounded-lg border border-gray-200 bg-white p-4">
+  <div class="mb-3 text-sm text-gray-500"><%= @tank.station.name %></div>
+  <%= stock_bar(@tank) %>
+</div>
+
+<h2 class="mb-2 text-sm font-semibold">Stock ledger</h2>
+<%= render layout: "shared/table", locals: { headers: ["When", "Type", "Litres", "Balance", "Note", "By"], empty: "No stock movements yet." } do %>
+  <% @movements.each do |movement| %>
+    <tr>
+      <td class="px-4 py-3 whitespace-nowrap"><%= fmt_time(movement.occurred_at) %></td>
+      <td class="px-4 py-3"><%= movement_kind_label(movement.kind) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(movement.quantity_litres) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= litres(movement.balance_after_litres) %></td>
+      <td class="px-4 py-3 text-gray-600"><%= movement.note %></td>
+      <td class="px-4 py-3"><%= movement.created_by&.name %></td>
+    </tr>
+  <% end %>
+<% end %>
+<%= render "shared/pagination", pagy: @pagy %>

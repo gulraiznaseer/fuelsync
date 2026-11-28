@@ -1,0 +1,22 @@
+<% content_for :title, "Fuel purchases" %>
+<% content_for :actions do %>
+  <%= link_to "Record purchase", new_fuel_purchase_path, class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, FuelPurchase) %>
+<% end %>
+
+<%= date_filter fuel_purchases_path, extra: (multi_station? ? ->(f) { f.select(:station_id, station_choices, { include_blank: "All stations", selected: params[:station_id] }, class: ::FieldsHelper::INPUT_CLASSES) } : nil) %>
+
+<%= render layout: "shared/table", locals: { headers: ["Date", "Invoice", "Supplier", "Station / Tank", "Received", "Rate", "Total"] } do %>
+  <% @fuel_purchases.each do |purchase| %>
+    <tr>
+      <td class="px-4 py-3 whitespace-nowrap"><%= link_to fmt_date(purchase.purchased_on), purchase, class: "font-medium text-sky-700 hover:underline" %></td>
+      <td class="px-4 py-3"><%= purchase.invoice_number || "—" %></td>
+      <td class="px-4 py-3"><%= purchase.supplier.name %></td>
+      <td class="px-4 py-3"><%= purchase.station.name %> / <%= purchase.tank.label %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= litres(purchase.received_litres) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(purchase.rate_per_litre) %></td>
+      <td class="px-4 py-3 whitespace-nowrap font-medium"><%= money(purchase.total_cost) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<p class="mt-3 text-sm text-gray-600">Period total: <strong><%= litres(@totals[0] || 0) %></strong> received · <strong><%= money(@totals[1] || 0) %></strong></p>
+<%= render "shared/pagination", pagy: @pagy %>

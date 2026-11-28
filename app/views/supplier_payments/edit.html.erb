@@ -1,0 +1,5 @@
+<% content_for :title, "Edit supplier payment" %>
+<% content_for :actions do %>
+  <%= render "shared/delete_button", path: supplier_payment_path(@supplier_payment), confirm: "Delete this payment?" if can?(:destroy, @supplier_payment) %>
+<% end %>
+<%= render "form", payment: @supplier_payment, supplier: @supplier_payment.supplier %>

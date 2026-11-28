@@ -1,0 +1,15 @@
+<% content_for :title, "Fuel types" %>
+<% content_for :actions do %>
+  <%= link_to "New fuel type", new_fuel_type_path, class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, FuelType) %>
+<% end %>
+<%= render layout: "shared/table", locals: { headers: ["Name", "Unit", "Status", ""] } do %>
+  <% @fuel_types.each do |fuel_type| %>
+    <tr>
+      <td class="px-4 py-3 font-medium"><%= fuel_type.name %></td>
+      <td class="px-4 py-3"><%= fuel_type.unit %></td>
+      <td class="px-4 py-3"><%= status_badge(fuel_type.active) %></td>
+      <td class="px-4 py-3 text-right"><%= link_to "Edit", edit_fuel_type_path(fuel_type), class: "text-sky-700 hover:underline" if can?(:update, fuel_type) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<%= render "shared/pagination", pagy: @pagy %>

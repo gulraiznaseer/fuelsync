@@ -1,0 +1,12 @@
+<%= form_with model: reading, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+  <%= render "shared/form_errors", record: reading %>
+  <% if reading.new_record? %>
+    <%= form_field f, :tank_id, as: :select, label: "Tank", choices: tank_choices(reading.tank_id), include_blank: "Select tank" %>
+    <p class="text-xs text-gray-500">Saving sets the tank's stock to the dip. The difference from the system stock is recorded as variance.</p>
+  <% else %>
+    <p class="text-sm text-gray-600"><%= reading.tank.name %> · Book at the time: <strong><%= litres(reading.book_litres) %></strong></p>
+  <% end %>
+  <%= form_field f, :dip_litres, as: :number_field, step: "0.001", min: "0", label: "Dip (litres)" %>
+  <%= form_field f, :notes, as: :text_area, rows: 2 %>
+  <%= render "shared/form_actions", form: f, cancel_path: tank_readings_path %>
+<% end %>

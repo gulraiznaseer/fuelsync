@@ -1,0 +1,2 @@
+<%= button_to "Delete", path, method: :delete, form: { data: { turbo_confirm: local_assigns[:confirm] || "Delete this record? Stock will be adjusted." } },
+      class: "rounded-md border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50" %>

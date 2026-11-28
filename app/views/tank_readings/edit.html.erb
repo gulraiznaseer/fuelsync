@@ -1,0 +1,5 @@
+<% content_for :title, "Edit dip" %>
+<% content_for :actions do %>
+  <%= render "shared/delete_button", path: tank_reading_path(@tank_reading) if can?(:destroy, @tank_reading) %>
+<% end %>
+<%= render "form", reading: @tank_reading %>

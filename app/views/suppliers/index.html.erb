@@ -1,0 +1,15 @@
+<% content_for :title, "Suppliers" %>
+<% content_for :actions do %>
+  <%= link_to "New supplier", new_supplier_path, class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, Supplier) %>
+<% end %>
+<%= render layout: "shared/table", locals: { headers: ["Name", "Phone", "Balance (we owe)", "Status"] } do %>
+  <% @suppliers.each do |supplier| %>
+    <tr>
+      <td class="px-4 py-3"><%= link_to supplier.name, supplier, class: "font-medium text-sky-700 hover:underline" %></td>
+      <td class="px-4 py-3"><%= supplier.phone %></td>
+      <td class="px-4 py-3 font-medium"><%= money(@balances.fetch(supplier.id, 0)) %></td>
+      <td class="px-4 py-3"><%= status_badge(supplier.active) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<%= render "shared/pagination", pagy: @pagy %>

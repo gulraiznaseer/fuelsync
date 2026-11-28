@@ -1,0 +1,21 @@
+<% content_for :title, "Dips" %>
+<% content_for :actions do %>
+  <%= link_to "Record dip", new_tank_reading_path, class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, TankReading) %>
+<% end %>
+
+<%= date_filter tank_readings_path %>
+
+<%= render layout: "shared/table", locals: { headers: ["When", "Station / Tank", "Dip", "Book", "Variance", "By", ""], empty: "No dips in this period." } do %>
+  <% @tank_readings.each do |reading| %>
+    <tr>
+      <td class="px-4 py-3 whitespace-nowrap"><%= fmt_time(reading.read_at) %></td>
+      <td class="px-4 py-3"><%= reading.tank.station.name %> / <%= reading.tank.name %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= litres(reading.dip_litres) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= litres(reading.book_litres) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(reading.variance_litres) %></td>
+      <td class="px-4 py-3"><%= reading.recorded_by.name %></td>
+      <td class="px-4 py-3 text-right"><%= link_to "Edit", edit_tank_reading_path(reading), class: "text-sky-700 hover:underline" if can?(:update, reading) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<%= render "shared/pagination", pagy: @pagy %>

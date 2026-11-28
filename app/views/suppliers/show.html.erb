@@ -1,0 +1,43 @@
+<% content_for :title, @supplier.name %>
+<% content_for :actions do %>
+  <%= link_to "Record payment", new_supplier_supplier_payment_path(@supplier), class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, SupplierPayment.new(supplier: @supplier, company_id: @supplier.company_id)) %>
+  <%= link_to "Edit", edit_supplier_path(@supplier), class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50" if can?(:update, @supplier) %>
+<% end %>
+
+<div class="mb-6 grid gap-4 sm:grid-cols-3">
+  <% [["Total purchased", @supplier.total_purchased], ["Total paid", @supplier.total_paid], ["Balance (we owe)", @supplier.balance]].each do |label, amount| %>
+    <div class="rounded-lg border border-gray-200 bg-white p-4">
+      <div class="text-sm text-gray-500"><%= label %></div>
+      <div class="mt-1 text-xl font-semibold"><%= money(amount) %></div>
+    </div>
+  <% end %>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <div>
+    <h2 class="mb-2 text-sm font-semibold">Recent purchases</h2>
+    <%= render layout: "shared/table", locals: { headers: ["Date", "Station / Tank", "Litres", "Amount"], empty: "No purchases yet." } do %>
+      <% @purchases.each do |purchase| %>
+        <tr>
+          <td class="px-4 py-3"><%= link_to fmt_date(purchase.purchased_on), purchase, class: "text-sky-700 hover:underline" %></td>
+          <td class="px-4 py-3"><%= purchase.station.name %> / <%= purchase.tank.label %></td>
+          <td class="px-4 py-3"><%= litres(purchase.invoice_litres) %></td>
+          <td class="px-4 py-3"><%= money(purchase.total_cost) %></td>
+        </tr>
+      <% end %>
+    <% end %>
+  </div>
+  <div>
+    <h2 class="mb-2 text-sm font-semibold">Payments</h2>
+    <%= render layout: "shared/table", locals: { headers: ["Date", "Amount", "Bank ref", ""], empty: "No payments yet." } do %>
+      <% @payments.each do |payment| %>
+        <tr>
+          <td class="px-4 py-3"><%= fmt_date(payment.paid_on) %></td>
+          <td class="px-4 py-3"><%= money(payment.amount) %></td>
+          <td class="px-4 py-3"><%= payment.bank_reference %></td>
+          <td class="px-4 py-3 text-right"><%= link_to "Edit", edit_supplier_payment_path(payment), class: "text-sky-700 hover:underline" if can?(:update, payment) %></td>
+        </tr>
+      <% end %>
+    <% end %>
+  </div>
+</div>

@@ -105,8 +105,14 @@ Confirmed decisions. Update this file whenever a new decision is confirmed.
 - Purchase total = invoice litres × rate. Tank stock increases by **received** litres.
 - A purchase that would overfill the tank (stock + received > capacity) is blocked.
 - Purchase date may be today or in the past, never in the future.
-- **Only managers** enter dips (admins can too, as company owners).
+- Dips are entered by managers and admins.
 - Suppliers are shared across all stations of a company.
 - Supplier balance = purchases − supplier payments.
 - Supplier payments (amount, date, bank reference, notes) are recorded by **admins only**.
 - Optional freight cost on purchases, not included in the per-litre rate.
+- Purchases are recorded by managers and admins.
+- Managers can see supplier balances but cannot record supplier payments.
+- Stock ledger: every stock change is a `stock_movements` row (opening, purchase, sale, dip_adjustment, tank_return, correction). `tanks.current_stock_litres` is the running total, changed only via `Tank#apply_movement!` on a locked row.
+- Dip time = time it is entered (no backdating), so the book figure is exact.
+- Tanks can be created with opening stock (posted as an "opening" ledger row). Stock is never edited directly.
+- Managers can add suppliers; only admins edit them.

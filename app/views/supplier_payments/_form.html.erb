@@ -1,0 +1,9 @@
+<%= form_with model: payment.new_record? ? [supplier, payment] : payment, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+  <%= render "shared/form_errors", record: payment %>
+  <p class="text-sm text-gray-600">Supplier: <strong><%= supplier.name %></strong> · Current balance: <strong><%= money(supplier.balance) %></strong></p>
+  <%= form_field f, :amount, as: :number_field, step: "0.01", min: "0.01" %>
+  <%= form_field f, :paid_on, as: :date_field, label: "Paid on", max: Time.zone.today %>
+  <%= form_field f, :bank_reference, label: "Bank reference" %>
+  <%= form_field f, :notes, as: :text_area, rows: 2 %>
+  <%= render "shared/form_actions", form: f, cancel_path: supplier_path(supplier) %>
+<% end %>

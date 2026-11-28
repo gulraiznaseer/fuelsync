@@ -1,0 +1,23 @@
+<%= form_with model: purchase, class: "max-w-2xl space-y-4 rounded-lg border border-gray-200 bg-white p-6",
+      data: { controller: "review calc", action: "submit->review#intercept" } do |f| %>
+  <%= render "shared/form_errors", record: purchase %>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <%= form_field f, :tank_id, as: :select, label: "Tank", choices: tank_choices(purchase.tank_id), include_blank: "Select tank" %>
+    <%= form_field f, :supplier_id, as: :select, label: "Supplier", choices: Supplier.active.ordered.pluck(:name, :id), include_blank: "Select supplier",
+          hint: (link_to("Add a supplier", new_supplier_path, class: "text-sky-700 hover:underline") if can?(:create, Supplier)) %>
+    <%= form_field f, :purchased_on, as: :date_field, label: "Date", max: Time.zone.today %>
+    <%= form_field f, :invoice_number, label: "Invoice number" %>
+    <%= form_field f, :invoice_litres, as: :number_field, step: "0.001", min: "0.001", label: "Invoice litres",
+          data: { calc_target: "litres", action: "input->calc#update" } %>
+    <%= form_field f, :received_litres, as: :number_field, step: "0.001", min: "0.001", label: "Received litres",
+          hint: "Litres actually added to the tank (after dip check)." %>
+    <%= form_field f, :rate_per_litre, as: :number_field, step: "0.01", min: "0.01", label: "Rate per litre",
+          data: { calc_target: "rate", action: "input->calc#update" } %>
+    <%= form_field f, :freight_amount, as: :number_field, step: "0.01", min: "0", label: "Freight (optional)" %>
+  </div>
+  <div class="rounded-md bg-gray-50 px-4 py-3 text-sm">
+    Total (invoice litres × rate): <strong><%= Setting.get(:currency_symbol) %> <span data-calc-target="output">0.00</span></strong>
+  </div>
+  <%= form_field f, :notes, as: :text_area, rows: 2 %>
+  <%= render "shared/form_actions", form: f, cancel_path: purchase.persisted? ? fuel_purchase_path(purchase) : fuel_purchases_path %>
+<% end %>

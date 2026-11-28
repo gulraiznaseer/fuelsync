@@ -1,0 +1,12 @@
+<%= form_with url: path, method: :get, class: "mb-4 flex flex-wrap items-end gap-3 no-print" do |f| %>
+  <div>
+    <%= f.label :from, "From", class: "block text-xs text-gray-600" %>
+    <%= f.date_field :from, value: date_from, class: ::FieldsHelper::INPUT_CLASSES %>
+  </div>
+  <div>
+    <%= f.label :to, "To", class: "block text-xs text-gray-600" %>
+    <%= f.date_field :to, value: date_to, class: ::FieldsHelper::INPUT_CLASSES %>
+  </div>
+  <%= extra.call(f) if extra %>
+  <%= f.submit "Filter", class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer" %>
+<% end %>

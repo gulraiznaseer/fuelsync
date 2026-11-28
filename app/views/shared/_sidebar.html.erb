@@ -12,6 +12,15 @@
     <% if can?(:index, Station) && !current_user.attendant? %>
       <%= nav_link "Stations", stations_path %>
     <% end %>
+    <% if can?(:index, Tank) %>
+      <div class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Stock</div>
+      <%= nav_link "Tanks", tanks_path %>
+      <%= nav_link "Purchases", fuel_purchases_path if can?(:index, FuelPurchase) %>
+      <%= nav_link "Dips", tank_readings_path if can?(:index, TankReading) %>
+      <%= nav_link "Suppliers", suppliers_path if can?(:index, Supplier) %>
+    <% end %>
+    <div class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Setup</div>
+    <%= nav_link "Fuel types", fuel_types_path if current_user.super_admin? %>
     <% if can?(:create, User) || current_user.super_admin? %>
       <%= nav_link "Users", users_path %>
     <% end %>
