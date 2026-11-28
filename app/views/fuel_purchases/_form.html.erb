@@ -7,9 +7,9 @@
           hint: (link_to("Add a supplier", new_supplier_path, class: "text-sky-700 hover:underline") if can?(:create, Supplier)) %>
     <%= form_field f, :purchased_on, as: :date_field, label: "Date", max: Time.zone.today %>
     <%= form_field f, :invoice_number, label: "Invoice number" %>
-    <%= form_field f, :invoice_litres, as: :number_field, step: "0.001", min: "0.001", label: "Invoice litres",
+    <%= form_field f, :invoice_litres, as: :number_field, step: "0.01", min: "0.01", label: "Invoice litres",
           data: { calc_target: "litres", action: "input->calc#update" } %>
-    <%= form_field f, :received_litres, as: :number_field, step: "0.001", min: "0.001", label: "Received litres",
+    <%= form_field f, :received_litres, as: :number_field, step: "0.01", min: "0.01", label: "Received litres",
           hint: "Litres actually added to the tank (after dip check)." %>
     <%= form_field f, :rate_per_litre, as: :number_field, step: "0.01", min: "0.01", label: "Rate per litre",
           data: { calc_target: "rate", action: "input->calc#update" } %>

@@ -26,11 +26,11 @@ RSpec.describe "Recording a fuel purchase" do
     end
 
     expect(page).to have_content("Purchase recorded")
-    expect(page).to have_content("20.000 L")
+    expect(page).to have_content("20.00 L")
     expect(tank.reload.current_stock_litres).to eq(11_980)
 
     visit tank_path(tank)
     expect(page).to have_content("Purchase")
-    expect(page).to have_content("11,980.000 L")
+    expect(page).to have_content("11,980.00 L")
   end
 end

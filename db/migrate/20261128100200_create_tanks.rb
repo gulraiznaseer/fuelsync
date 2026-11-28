@@ -5,8 +5,8 @@ class CreateTanks < ActiveRecord::Migration[8.1]
       t.references :station, null: false, foreign_key: true
       t.references :fuel_type, null: false, foreign_key: true
       t.string :label, null: false
-      t.decimal :capacity_litres, precision: 12, scale: 3, null: false
-      t.decimal :current_stock_litres, precision: 12, scale: 3, null: false, default: 0
+      t.decimal :capacity_litres, precision: 12, scale: 2, null: false
+      t.decimal :current_stock_litres, precision: 12, scale: 2, null: false, default: 0
       t.boolean :active, null: false, default: true
 
       t.timestamps

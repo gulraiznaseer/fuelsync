@@ -55,8 +55,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_100600) do
     t.bigint "supplier_id", null: false
     t.bigint "created_by_id", null: false
     t.string "invoice_number"
-    t.decimal "invoice_litres", precision: 12, scale: 3, null: false
-    t.decimal "received_litres", precision: 12, scale: 3, null: false
+    t.decimal "invoice_litres", precision: 12, scale: 2, null: false
+    t.decimal "received_litres", precision: 12, scale: 2, null: false
     t.decimal "rate_per_litre", precision: 10, scale: 2, null: false
     t.decimal "total_amount", precision: 14, scale: 2, null: false
     t.decimal "freight_amount", precision: 14, scale: 2
@@ -127,8 +127,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_100600) do
     t.string "source_type"
     t.bigint "source_id"
     t.string "kind", null: false
-    t.decimal "quantity_litres", precision: 12, scale: 3, null: false
-    t.decimal "balance_after_litres", precision: 12, scale: 3, null: false
+    t.decimal "quantity_litres", precision: 12, scale: 2, null: false
+    t.decimal "balance_after_litres", precision: 12, scale: 2, null: false
     t.datetime "occurred_at", null: false
     t.string "note"
     t.datetime "created_at", null: false
@@ -176,9 +176,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_100600) do
     t.bigint "company_id", null: false
     t.bigint "tank_id", null: false
     t.bigint "recorded_by_id", null: false
-    t.decimal "dip_litres", precision: 12, scale: 3, null: false
-    t.decimal "book_litres", precision: 12, scale: 3, null: false
-    t.virtual "variance_litres", type: :decimal, precision: 12, scale: 3, as: "(dip_litres - book_litres)", stored: true
+    t.decimal "dip_litres", precision: 12, scale: 2, null: false
+    t.decimal "book_litres", precision: 12, scale: 2, null: false
+    t.virtual "variance_litres", type: :decimal, precision: 12, scale: 2, as: "(dip_litres - book_litres)", stored: true
     t.datetime "read_at", null: false
     t.text "notes"
     t.datetime "created_at", null: false
@@ -196,8 +196,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_100600) do
     t.bigint "station_id", null: false
     t.bigint "fuel_type_id", null: false
     t.string "label", null: false
-    t.decimal "capacity_litres", precision: 12, scale: 3, null: false
-    t.decimal "current_stock_litres", precision: 12, scale: 3, default: "0.0", null: false
+    t.decimal "capacity_litres", precision: 12, scale: 2, null: false
+    t.decimal "current_stock_litres", precision: 12, scale: 2, default: "0.0", null: false
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

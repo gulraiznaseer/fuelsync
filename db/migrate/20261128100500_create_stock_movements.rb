@@ -7,8 +7,8 @@ class CreateStockMovements < ActiveRecord::Migration[8.1]
       t.references :created_by, foreign_key: { to_table: :users }
       t.references :source, polymorphic: true
       t.string :kind, null: false
-      t.decimal :quantity_litres, precision: 12, scale: 3, null: false
-      t.decimal :balance_after_litres, precision: 12, scale: 3, null: false
+      t.decimal :quantity_litres, precision: 12, scale: 2, null: false
+      t.decimal :balance_after_litres, precision: 12, scale: 2, null: false
       t.datetime :occurred_at, null: false
       t.string :note
 

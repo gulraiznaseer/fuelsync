@@ -7,8 +7,8 @@ class CreateFuelPurchases < ActiveRecord::Migration[8.1]
       t.references :supplier, null: false, foreign_key: true
       t.references :created_by, null: false, foreign_key: { to_table: :users }
       t.string :invoice_number
-      t.decimal :invoice_litres, precision: 12, scale: 3, null: false
-      t.decimal :received_litres, precision: 12, scale: 3, null: false
+      t.decimal :invoice_litres, precision: 12, scale: 2, null: false
+      t.decimal :received_litres, precision: 12, scale: 2, null: false
       t.decimal :rate_per_litre, precision: 10, scale: 2, null: false
       t.decimal :total_amount, precision: 14, scale: 2, null: false
       t.decimal :freight_amount, precision: 14, scale: 2

@@ -5,9 +5,9 @@ class CreateTankReadings < ActiveRecord::Migration[8.1]
       t.references :company, null: false, foreign_key: true
       t.references :tank, null: false, foreign_key: true
       t.references :recorded_by, null: false, foreign_key: { to_table: :users }
-      t.decimal :dip_litres, precision: 12, scale: 3, null: false
-      t.decimal :book_litres, precision: 12, scale: 3, null: false
-      t.virtual :variance_litres, type: :decimal, precision: 12, scale: 3, as: "dip_litres - book_litres", stored: true
+      t.decimal :dip_litres, precision: 12, scale: 2, null: false
+      t.decimal :book_litres, precision: 12, scale: 2, null: false
+      t.virtual :variance_litres, type: :decimal, precision: 12, scale: 2, as: "dip_litres - book_litres", stored: true
       t.datetime :read_at, null: false
       t.text :notes
 

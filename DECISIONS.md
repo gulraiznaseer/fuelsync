@@ -10,7 +10,7 @@ Confirmed decisions. Update this file whenever a new decision is confirmed.
 ## Stack
 - Ruby 3.4.13 (run via `rvm 3.4.13 do`; upgraded from 3.4.12 for CVE-2026-132825), Rails 8.1.4, PostgreSQL.
 - Bigint primary keys; single database with `station_id` scoping.
-- Decimals only: litres `decimal(12,3)`, money `decimal(14,2)`, price per litre `decimal(10,2)`.
+- Decimals only: litres `decimal(12,2)`, money `decimal(14,2)`, price per litre `decimal(10,2)`.
 - Validations in models **and** DB check constraints.
 - Tailwind via `tailwindcss-rails` (no Node). Importmap + Propshaft kept.
 - Hotwire: Turbo Frames/Streams for forms, Stimulus for small interactions. No live broadcasting in v1.
@@ -116,3 +116,16 @@ Confirmed decisions. Update this file whenever a new decision is confirmed.
 - Dip time = time it is entered (no backdating), so the book figure is exact.
 - Tanks can be created with opening stock (posted as an "opening" ledger row). Stock is never edited directly.
 - Managers can add suppliers; only admins edit them.
+
+## Sale module (Phase 3)
+- **Litres use 2 decimals** everywhere (`decimal(12,2)`), money 2 decimals. (Changed from 3.)
+- Stock is reduced **once, at shift close**, by meter litres per nozzle. Credit/card entries only split the money; they never reduce stock.
+- Small `card_machines` list per station (bank, terminal ID). Card sale invoice + batch unique per machine. Full accounts design later.
+- Attendant opens a shift by picking nozzles; opening meters auto-fill from last closing. Managers can open/close shifts for attendants.
+- Credit sale: nozzle, customer, optional vehicle no, litres **or** amount (other is calculated).
+- Card sale: nozzle, card machine, amount, invoice no, batch no.
+- Fuel prices per station + fuel type with effective date; set by managers and admins.
+- Customer payments by managers and admins, outside shifts. Methods: cash, bank transfer, cheque, online.
+- Cash **shortage** at close becomes a due against the attendant (with note); manager later marks it deducted from salary or paid in cash.
+- Cash **excess**: attendant keeps it; recorded on the shift, no due.
+- Printable shift report after closing.

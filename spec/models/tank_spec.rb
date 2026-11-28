@@ -16,8 +16,8 @@ RSpec.describe Tank do
   end
 
   it "stores litres as exact decimals" do
-    tank = create(:tank, capacity_litres: "10000.125")
-    expect(tank.reload.capacity_litres).to eq(BigDecimal("10000.125"))
+    tank = create(:tank, capacity_litres: "10000.25")
+    expect(tank.reload.capacity_litres).to eq(BigDecimal("10000.25"))
   end
 
   it "requires a unique label per station" do

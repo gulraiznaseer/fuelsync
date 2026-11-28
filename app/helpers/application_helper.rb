@@ -10,7 +10,7 @@ module ApplicationHelper
   def litres(amount)
     return "—" if amount.nil?
 
-    "#{number_with_delimiter(format('%.3f', amount))} L"
+    "#{number_with_delimiter(format('%.2f', amount))} L"
   end
 
   def fmt_date(value)

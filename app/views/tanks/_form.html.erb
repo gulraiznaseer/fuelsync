@@ -11,11 +11,11 @@
     <p class="text-sm text-gray-600"><%= tank.station.name %> · <%= tank.fuel_type.name %> · Stock: <strong><%= litres(tank.current_stock_litres) %></strong></p>
   <% end %>
   <%= form_field f, :label, placeholder: "e.g. Tank 1" %>
-  <%= form_field f, :capacity_litres, as: :number_field, step: "0.001", min: "0.001", label: "Capacity (litres)" %>
+  <%= form_field f, :capacity_litres, as: :number_field, step: "0.01", min: "0.01", label: "Capacity (litres)" %>
   <% if tank.new_record? %>
     <div class="space-y-1">
       <%= f.label :opening_stock, "Opening stock (litres)", class: "block text-sm font-medium text-gray-700" %>
-      <%= f.number_field :opening_stock, value: params.dig(:tank, :opening_stock), step: "0.001", min: "0", class: ::FieldsHelper::INPUT_CLASSES %>
+      <%= f.number_field :opening_stock, value: params.dig(:tank, :opening_stock), step: "0.01", min: "0", class: ::FieldsHelper::INPUT_CLASSES %>
       <p class="text-xs text-gray-500">Fuel already in the tank today. Leave blank if empty.</p>
     </div>
   <% end %>
