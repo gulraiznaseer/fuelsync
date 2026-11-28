@@ -39,7 +39,7 @@ gem "image_processing", "~> 1.2"
 # App gems
 gem "tailwindcss-rails", "~> 4.0"
 gem "cancancan", "~> 3.6"
-gem "acts_as_tenant", "~> 1.0"
+gem "acts_as_tenant", "~> 2.3"
 gem "audited", "~> 5.8"
 gem "pagy", "~> 9.3"
 gem "csv"
