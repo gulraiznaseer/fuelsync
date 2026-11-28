@@ -8,6 +8,7 @@ class Tank < ApplicationRecord
   has_many :fuel_purchases, dependent: :restrict_with_error
   has_many :tank_readings, dependent: :restrict_with_error
   has_many :stock_movements, dependent: :restrict_with_error
+  has_many :nozzles, dependent: :restrict_with_error
 
   validates :label, presence: true, uniqueness: { scope: :station_id, case_sensitive: false }
   validates :capacity_litres, numericality: { greater_than: 0 }

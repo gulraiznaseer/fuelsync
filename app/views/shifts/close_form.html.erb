@@ -1,0 +1,40 @@
+<% content_for :title, "Close shift · #{@shift.user.name}" %>
+
+<% if @errors.present? %>
+  <div class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    <% @errors.each do |message| %><p><%= message %></p><% end %>
+  </div>
+<% end %>
+
+<%= form_with url: close_shift_path(@shift), class: "max-w-2xl space-y-5 rounded-lg border border-gray-200 bg-white p-6",
+      data: { controller: "review", action: "submit->review#intercept", review_title_value: "Confirm closing readings and cash" } do |f| %>
+  <p class="text-sm text-gray-600">Started <%= fmt_time(@shift.started_at) %> · <%= @shift.station.name %></p>
+
+  <fieldset class="space-y-3">
+    <legend class="mb-1 text-sm font-medium text-gray-700">Closing meters</legend>
+    <% @shift.nozzle_readings.includes(nozzle: [:pump, { tank: :fuel_type }]).sort_by { |r| r.nozzle.name }.each do |reading| %>
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="closing_<%= reading.id %>" class="flex-1 text-sm"><%= reading.nozzle.name %></label>
+        <span class="text-xs text-gray-500">Opening <%= number_with_delimiter(format("%.2f", reading.opening_meter)) %></span>
+        <%= number_field_tag "closing_meters[#{reading.id}]", params.dig(:closing_meters, reading.id.to_s), id: "closing_#{reading.id}",
+              step: "0.01", min: reading.opening_meter, required: true, class: "#{::FieldsHelper::INPUT_CLASSES} w-44" %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <div class="space-y-1">
+    <%= label_tag :cash_submitted, "Cash handed over", class: "block text-sm font-medium text-gray-700" %>
+    <%= number_field_tag :cash_submitted, params[:cash_submitted], step: "0.01", min: "0", required: true, class: ::FieldsHelper::INPUT_CLASSES %>
+    <p class="text-xs text-gray-500">Credit so far <%= money(@shift.sales.credit.sum(:amount)) %> · Card so far <%= money(@shift.sales.card.sum(:amount)) %>. A shortage becomes a due against the attendant.</p>
+  </div>
+
+  <div class="space-y-1">
+    <%= label_tag :notes, "Notes", class: "block text-sm font-medium text-gray-700" %>
+    <%= text_area_tag :notes, params[:notes], rows: 2, class: ::FieldsHelper::INPUT_CLASSES %>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= submit_tag "Close shift", class: "rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 cursor-pointer" %>
+    <%= link_to "Back", shift_path(@shift), class: "text-sm text-gray-600" %>
+  </div>
+<% end %>

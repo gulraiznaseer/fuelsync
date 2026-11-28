@@ -129,3 +129,10 @@ Confirmed decisions. Update this file whenever a new decision is confirmed.
 - Cash **shortage** at close becomes a due against the attendant (with note); manager later marks it deducted from salary or paid in cash.
 - Cash **excess**: attendant keeps it; recorded on the shift, no due.
 - Printable shift report after closing.
+- Nozzles store an `initial_meter` (meter when added) used as the first shift's opening meter. Tank and initial meter are fixed once the nozzle has been used.
+- Fuel prices already in effect can't be edited or deleted (shifts used them); only upcoming prices can.
+- Recording a sale needs a nozzle from the shift; its rate is the shift's snapshot price for that nozzle.
+- Closing a shift is blocked if a tank has less stock than the metered litres (record the missing purchase or a dip first).
+- Editing/deleting a sale on a closed shift re-snapshots the shift totals and updates the attendant's shortage due; blocked if that due was already settled.
+- Built-in "Tank Return" customer per station; it can't receive payments.
+- Shifts, nozzle readings, sales and payments have a `client_uuid` (offline groundwork); forms send one so double-submits create nothing twice.

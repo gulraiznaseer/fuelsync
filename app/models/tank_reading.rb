@@ -12,7 +12,7 @@ class TankReading < ApplicationRecord
   validate :dip_within_capacity
   validate :read_at_not_in_future
 
-  before_validation { self.company = tank.company if tank }
+  before_validation { self.company = tank.station&.company if tank }
 
   scope :recent_first, -> { order(read_at: :desc, id: :desc) }
 

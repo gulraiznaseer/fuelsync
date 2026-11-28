@@ -1,0 +1,9 @@
+<% unless current_user.station_role? %>
+  <%= form_with url: path, method: :get, class: "mb-4 flex items-end gap-2 no-print" do |f| %>
+    <div>
+      <%= f.label :station_id, "Station", class: "block text-xs text-gray-600" %>
+      <%= f.select :station_id, station_choices_for_context, { include_blank: "All stations", selected: current_station&.id }, class: ::FieldsHelper::INPUT_CLASSES, onchange: "this.form.requestSubmit()" %>
+    </div>
+    <noscript><%= f.submit "Go" %></noscript>
+  <% end %>
+<% end %>

@@ -1,0 +1,16 @@
+<%= form_with model: price, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+  <%= render "shared/form_errors", record: price %>
+  <% if price.new_record? %>
+    <% if current_user.station_role? %>
+      <p class="text-sm text-gray-600">Station: <strong><%= current_user.station.name %></strong></p>
+    <% else %>
+      <%= form_field f, :station_id, as: :select, label: "Station", choices: station_choices_for_context, include_blank: "Select station" %>
+    <% end %>
+    <%= form_field f, :fuel_type_id, as: :select, label: "Fuel type", choices: FuelType.active.ordered.pluck(:name, :id), include_blank: "Select fuel type" %>
+  <% else %>
+    <p class="text-sm text-gray-600"><%= price.station.name %> · <%= price.fuel_type.name %></p>
+  <% end %>
+  <%= form_field f, :price_per_litre, as: :number_field, step: "0.01", min: "0.01", label: "Price per litre" %>
+  <%= form_field f, :effective_from, as: :date_field, label: "Effective from", hint: "The new price starts at midnight on this date. Shifts use the price of the date they started." %>
+  <%= render "shared/form_actions", form: f, cancel_path: fuel_prices_path %>
+<% end %>

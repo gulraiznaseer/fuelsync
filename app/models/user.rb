@@ -5,6 +5,8 @@ class User < ApplicationRecord
 
   has_secure_password
   has_many :sessions, dependent: :destroy
+  has_many :shifts, dependent: :restrict_with_error
+  has_many :staff_dues, dependent: :restrict_with_error
   belongs_to :company, optional: true
   belongs_to :station, optional: true
 

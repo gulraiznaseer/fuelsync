@@ -1,0 +1,32 @@
+<% content_for :title, "Staff dues" %>
+
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <div class="flex gap-2 text-sm">
+    <% [["All", nil], ["Open", "open"], ["Deducted", "deducted"], ["Paid", "paid"]].each do |label, status| %>
+      <%= link_to label, staff_dues_path(status: status), class: "rounded-md px-3 py-1 #{params[:status] == status ? 'bg-slate-800 text-white' : 'border border-gray-300 bg-white'}" %>
+    <% end %>
+  </div>
+  <div class="text-sm">Open total: <strong><%= money(@open_total) %></strong></div>
+</div>
+
+<%= render layout: "shared/table", locals: { headers: ["Date", "Attendant", "Station", "Amount", "Note", "Status", ""], empty: "No dues." } do %>
+  <% @staff_dues.each do |due| %>
+    <tr>
+      <td class="px-4 py-3 whitespace-nowrap"><%= fmt_date(due.created_at) %></td>
+      <td class="px-4 py-3"><%= due.user.name %></td>
+      <td class="px-4 py-3"><%= due.station.name %></td>
+      <td class="px-4 py-3 whitespace-nowrap font-medium"><%= money(due.amount) %></td>
+      <td class="px-4 py-3 text-gray-600"><%= due.shift ? link_to(due.note, shift_path(due.shift), class: "hover:underline") : due.note %></td>
+      <td class="px-4 py-3"><%= due.status.humanize %><%= " · #{fmt_date(due.settled_on)}" if due.settled_on %></td>
+      <td class="px-4 py-3 text-right whitespace-nowrap">
+        <% if due.open? && can?(:settle, due) %>
+          <div class="flex justify-end gap-2">
+            <%= button_to "Deducted from salary", settle_staff_due_path(due, status: "deducted"), method: :patch, class: "text-sky-700 hover:underline", form: { data: { turbo_confirm: "Mark #{money(due.amount)} as deducted from #{due.user.name}'s salary?" } } %>
+            <%= button_to "Paid in cash", settle_staff_due_path(due, status: "paid"), method: :patch, class: "text-sky-700 hover:underline", form: { data: { turbo_confirm: "Mark #{money(due.amount)} as paid in cash?" } } %>
+          </div>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+<% end %>
+<%= render "shared/pagination", pagy: @pagy %>

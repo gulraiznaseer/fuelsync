@@ -1,0 +1,24 @@
+<% content_for :title, "Shifts" %>
+<% content_for :actions do %>
+  <%= link_to "Open shift", new_shift_path, class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, Shift) %>
+<% end %>
+
+<div class="mb-2 flex gap-2 text-sm">
+  <%= link_to "Open now", shifts_path(status: "open"), class: "rounded-md px-3 py-1 #{params[:status] == 'open' ? 'bg-slate-800 text-white' : 'border border-gray-300 bg-white'}" %>
+  <%= link_to "By date", shifts_path, class: "rounded-md px-3 py-1 #{params[:status] != 'open' ? 'bg-slate-800 text-white' : 'border border-gray-300 bg-white'}" %>
+</div>
+<%= date_filter shifts_path unless params[:status] == "open" %>
+
+<%= render layout: "shared/table", locals: { headers: ["Started", "Attendant", "Station", "Status", "Meter amount", "Cash"], empty: "No shifts." } do %>
+  <% @shifts.each do |shift| %>
+    <tr>
+      <td class="px-4 py-3 whitespace-nowrap"><%= link_to fmt_time(shift.started_at), shift, class: "font-medium text-sky-700 hover:underline" %></td>
+      <td class="px-4 py-3"><%= shift.user.name %></td>
+      <td class="px-4 py-3"><%= shift.station.name %></td>
+      <td class="px-4 py-3"><%= shift_status_badge(shift) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= shift.closed? ? money(shift.meter_amount) : "—" %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= shift.closed? ? cash_difference_label(shift.cash_difference) : "—" %></td>
+    </tr>
+  <% end %>
+<% end %>
+<%= render "shared/pagination", pagy: @pagy %>

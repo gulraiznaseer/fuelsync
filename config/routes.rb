@@ -18,6 +18,28 @@ Rails.application.routes.draw do
   resources :fuel_purchases, path: "purchases"
   resources :tank_readings, path: "dips", except: :show
 
+  resources :fuel_prices, path: "prices", except: :show
+  resources :pumps, except: %i[show destroy] do
+    resources :nozzles, only: %i[new create]
+  end
+  resources :nozzles, only: %i[edit update]
+  resources :card_machines, path: "card-machines", except: %i[show destroy]
+  resources :customers, except: :destroy do
+    resources :payments, only: %i[new create]
+  end
+  resources :payments, only: %i[edit update destroy]
+  resources :shifts, only: %i[index show new create] do
+    member do
+      get :close, action: :close_form, as: :close_form
+      post :close
+    end
+    resources :sales, only: :create
+  end
+  resources :sales, only: %i[edit update destroy]
+  resources :staff_dues, path: "staff-dues", only: :index do
+    patch :settle, on: :member
+  end
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "dashboard#show"

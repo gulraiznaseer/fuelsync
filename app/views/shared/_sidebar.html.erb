@@ -12,6 +12,12 @@
     <% if can?(:index, Station) && !current_user.attendant? %>
       <%= nav_link "Stations", stations_path %>
     <% end %>
+    <% if can?(:create, Shift) || can?(:index, Shift) %>
+      <div class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Sales</div>
+      <%= nav_link "Shifts", shifts_path %>
+      <%= nav_link "Customers", customers_path if can?(:index, Customer) && !current_user.attendant? %>
+      <%= nav_link "Staff dues", staff_dues_path if can?(:index, StaffDue) %>
+    <% end %>
     <% if can?(:index, Tank) %>
       <div class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Stock</div>
       <%= nav_link "Tanks", tanks_path %>
@@ -21,6 +27,9 @@
     <% end %>
     <div class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Setup</div>
     <%= nav_link "Fuel types", fuel_types_path if current_user.super_admin? %>
+    <%= nav_link "Fuel prices", fuel_prices_path if can?(:index, FuelPrice) && !current_user.attendant? %>
+    <%= nav_link "Pumps & nozzles", pumps_path if can?(:create, Pump) %>
+    <%= nav_link "Card machines", card_machines_path if can?(:create, CardMachine) %>
     <% if can?(:create, User) || current_user.super_admin? %>
       <%= nav_link "Users", users_path %>
     <% end %>

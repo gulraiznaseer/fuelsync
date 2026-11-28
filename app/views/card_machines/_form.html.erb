@@ -1,0 +1,10 @@
+<%= form_with model: machine, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+  <%= render "shared/form_errors", record: machine %>
+  <% if machine.new_record? && !current_user.station_role? %>
+    <%= form_field f, :station_id, as: :select, label: "Station", choices: station_choices_for_context, include_blank: "Select station" %>
+  <% end %>
+  <%= form_field f, :bank_name, label: "Bank", placeholder: "e.g. HBL, Meezan" %>
+  <%= form_field f, :terminal_id, label: "Terminal ID" %>
+  <%= form_field f, :active, as: :check_box %>
+  <%= render "shared/form_actions", form: f, cancel_path: card_machines_path %>
+<% end %>

@@ -1,0 +1,25 @@
+<% content_for :title, "Credit customers" %>
+<% content_for :actions do %>
+  <%= link_to "New customer", new_customer_path(station_id: current_station&.id), class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, Customer) %>
+<% end %>
+
+<div class="flex flex-wrap items-end gap-4">
+  <%= render "shared/station_picker", path: customers_path %>
+  <%= form_with url: customers_path, method: :get, class: "mb-4 flex gap-2" do |f| %>
+    <%= f.hidden_field :station_id, value: params[:station_id] if params[:station_id] %>
+    <%= f.search_field :q, value: params[:q], placeholder: "Search name or phone", class: "#{::FieldsHelper::INPUT_CLASSES} max-w-xs" %>
+    <%= f.submit "Search", class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer" %>
+  <% end %>
+</div>
+
+<%= render layout: "shared/table", locals: { headers: ["Name", "Phone", "Station", "Balance due"] } do %>
+  <% @customers.each do |customer| %>
+    <tr>
+      <td class="px-4 py-3"><%= link_to customer.name, customer, class: "font-medium text-sky-700 hover:underline" %><%= tag.span(" (built-in)", class: "text-xs text-gray-500") if customer.tank_return? %></td>
+      <td class="px-4 py-3"><%= customer.phone %></td>
+      <td class="px-4 py-3"><%= customer.station.name %></td>
+      <td class="px-4 py-3 font-medium"><%= money(@balances.fetch(customer.id, 0)) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<%= render "shared/pagination", pagy: @pagy %>

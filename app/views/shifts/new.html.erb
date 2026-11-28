@@ -1,0 +1,69 @@
+<% content_for :title, "Open shift" %>
+
+<% if !current_user.station_role? %>
+  <%= form_with url: new_shift_path, method: :get, class: "mb-4 flex items-end gap-2" do |f| %>
+    <div>
+      <%= f.label :station_id, "Station", class: "block text-xs text-gray-600" %>
+      <%= f.select :station_id, station_choices_for_context, { include_blank: "Select station", selected: @station&.id }, class: ::FieldsHelper::INPUT_CLASSES, onchange: "this.form.requestSubmit()" %>
+    </div>
+  <% end %>
+<% end %>
+
+<% if @errors.present? %>
+  <div class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    <% @errors.each do |message| %><p><%= message %></p><% end %>
+  </div>
+<% end %>
+
+<% if @station %>
+  <%= form_with url: shifts_path, class: "max-w-3xl space-y-5 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept", review_title_value: "Confirm shift opening" } do |f| %>
+    <%= hidden_field_tag :client_uuid, @client_uuid %>
+    <%= hidden_field_tag :station_id, @station.id %>
+    <p class="text-sm text-gray-600">Station: <strong><%= @station.name %></strong> · Prices from <strong><%= fmt_date(Time.zone.today) %></strong></p>
+
+    <% if current_user.attendant? %>
+      <p class="text-sm">Attendant: <strong><%= current_user.name %></strong></p>
+    <% else %>
+      <div class="space-y-1">
+        <%= label_tag :user_id, "Attendant", class: "block text-sm font-medium text-gray-700" %>
+        <%= select_tag :user_id, options_for_select(@attendants.map { |u| ["#{u.name} (#{role_label(u.role)})", u.id] }, params[:user_id]),
+              include_blank: "Select attendant", class: ::FieldsHelper::INPUT_CLASSES, required: true %>
+      </div>
+    <% end %>
+
+    <fieldset>
+      <legend class="mb-2 text-sm font-medium text-gray-700">Nozzles</legend>
+      <% if @nozzles.empty? %>
+        <p class="text-sm text-gray-500">No free nozzles. All active nozzles are in open shifts.</p>
+      <% end %>
+      <div class="divide-y divide-gray-100 rounded-md border border-gray-200">
+        <% @nozzles.each do |nozzle| %>
+          <% price = @prices[nozzle.tank.fuel_type] %>
+          <div class="flex flex-wrap items-center gap-3 px-3 py-2">
+            <%= check_box_tag "nozzle_ids[]", nozzle.id, Array(params[:nozzle_ids]).include?(nozzle.id.to_s), id: "nozzle_#{nozzle.id}", disabled: price.nil?, class: "h-4 w-4" %>
+            <label for="nozzle_<%= nozzle.id %>" class="flex-1 text-sm">
+              <%= nozzle.name %>
+              <span class="text-gray-500">· <%= price ? "#{money(price.price_per_litre)}/L" : tag.span("no price set", class: "text-red-700") %></span>
+            </label>
+            <% if current_user.can_modify_records? %>
+              <%= label_tag "opening_meters_#{nozzle.id}", "Opening meter", class: "sr-only" %>
+              <%= number_field_tag "opening_meters[#{nozzle.id}]", nozzle.last_meter, step: "0.01", min: "0", id: "opening_meters_#{nozzle.id}", class: "#{::FieldsHelper::INPUT_CLASSES} w-40" %>
+            <% else %>
+              <span class="text-sm text-gray-600">Opening: <strong><%= number_with_delimiter(format("%.2f", nozzle.last_meter)) %></strong></span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <div class="space-y-1">
+      <%= label_tag :notes, "Notes", class: "block text-sm font-medium text-gray-700" %>
+      <%= text_area_tag :notes, params[:notes], rows: 2, class: ::FieldsHelper::INPUT_CLASSES %>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <%= submit_tag "Open shift", class: "rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 cursor-pointer" %>
+      <%= link_to "Cancel", shifts_path, class: "text-sm text-gray-600" %>
+    </div>
+  <% end %>
+<% end %>

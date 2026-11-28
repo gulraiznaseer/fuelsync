@@ -1,0 +1,38 @@
+<% content_for :title, "Pumps & nozzles" %>
+<% content_for :actions do %>
+  <%= link_to "New pump", new_pump_path(station_id: current_station&.id), class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, Pump) %>
+<% end %>
+
+<%= render "shared/station_picker", path: pumps_path %>
+
+<div class="grid gap-4 lg:grid-cols-2">
+  <% @pumps.each do |pump| %>
+    <div class="rounded-lg border border-gray-200 bg-white">
+      <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+        <div>
+          <span class="font-semibold"><%= pump.label %></span>
+          <span class="text-sm text-gray-500">· <%= pump.station.name %></span>
+          <%= status_badge(pump.active?) %>
+        </div>
+        <div class="flex gap-3 text-sm">
+          <%= link_to "Add nozzle", new_pump_nozzle_path(pump), class: "text-sky-700 hover:underline" if can?(:create, Nozzle.new(pump: pump)) %>
+          <%= link_to "Edit", edit_pump_path(pump), class: "text-sky-700 hover:underline" if can?(:update, pump) %>
+        </div>
+      </div>
+      <ul class="divide-y divide-gray-100">
+        <% pump.nozzles.sort_by(&:label).each do |nozzle| %>
+          <li class="flex items-center justify-between px-4 py-2 text-sm">
+            <span><%= nozzle.label %> → <%= nozzle.tank.label %> (<%= nozzle.tank.fuel_type.name %>) <%= status_badge(false) unless nozzle.active %></span>
+            <span class="flex items-center gap-3 text-gray-500">
+              Meter: <%= number_with_delimiter(format("%.2f", nozzle.last_meter)) %>
+              <%= link_to "Edit", edit_nozzle_path(nozzle), class: "text-sky-700 hover:underline" if can?(:update, nozzle) %>
+            </span>
+          </li>
+        <% end %>
+        <% if pump.nozzles.empty? %><li class="px-4 py-3 text-sm text-gray-500">No nozzles yet.</li><% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>
+<% if @pumps.empty? %><p class="text-sm text-gray-500">No pumps yet.</p><% end %>
+<%= render "shared/pagination", pagy: @pagy %>

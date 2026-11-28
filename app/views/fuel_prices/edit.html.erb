@@ -1,0 +1,5 @@
+<% content_for :title, "Edit upcoming price" %>
+<% content_for :actions do %>
+  <%= render "shared/delete_button", path: fuel_price_path(@fuel_price), confirm: "Remove this upcoming price?" if can?(:destroy, @fuel_price) %>
+<% end %>
+<%= render "form", price: @fuel_price %>

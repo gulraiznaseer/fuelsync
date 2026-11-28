@@ -1,0 +1,11 @@
+<%= form_with model: payment.new_record? ? [customer, payment] : payment, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+  <%= render "shared/form_errors", record: payment %>
+  <%= f.hidden_field :client_uuid if payment.new_record? %>
+  <p class="text-sm text-gray-600">Customer: <strong><%= customer.name %></strong> · Balance due: <strong><%= money(customer.balance) %></strong></p>
+  <%= form_field f, :amount, as: :number_field, step: "0.01", min: "0.01" %>
+  <%= form_field f, :payment_method, as: :select, label: "Method", choices: Payment.payment_methods.keys.map { |m| [m.humanize, m] } %>
+  <%= form_field f, :paid_on, as: :date_field, label: "Received on", max: Time.zone.today %>
+  <%= form_field f, :reference, hint: "Cheque no, bank or online transaction ID" %>
+  <%= form_field f, :notes, as: :text_area, rows: 2 %>
+  <%= render "shared/form_actions", form: f, cancel_path: customer_path(customer) %>
+<% end %>

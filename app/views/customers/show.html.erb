@@ -1,0 +1,49 @@
+<% content_for :title, @customer.name %>
+<% content_for :actions do %>
+  <%= link_to "Record payment", new_customer_payment_path(@customer), class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if !@customer.tank_return? && can?(:create, Payment.new(customer: @customer)) %>
+  <%= link_to "Edit", edit_customer_path(@customer), class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50" if !@customer.tank_return? && can?(:update, @customer) %>
+<% end %>
+
+<% if @customer.tank_return? %>
+  <p class="mb-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-800">Built-in customer for test fuel returned to the tank. Its "credit" is never collected.</p>
+<% end %>
+
+<div class="mb-6 grid gap-4 sm:grid-cols-3">
+  <% [["Total credit", @customer.total_credit], ["Total paid", @customer.total_paid], ["Balance due", @customer.balance]].each do |label, amount| %>
+    <div class="rounded-lg border border-gray-200 bg-white p-4">
+      <div class="text-sm text-gray-500"><%= label %></div>
+      <div class="mt-1 text-xl font-semibold"><%= money(amount) %></div>
+    </div>
+  <% end %>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-2">
+  <div>
+    <h2 class="mb-2 text-sm font-semibold">Credit sales</h2>
+    <%= render layout: "shared/table", locals: { headers: ["Date", "Fuel", "Vehicle", "Litres", "Amount"], empty: "No credit sales." } do %>
+      <% @sales.each do |sale| %>
+        <tr>
+          <td class="px-4 py-3 whitespace-nowrap"><%= link_to fmt_time(sale.occurred_at), shift_path(sale.shift_id), class: "text-sky-700 hover:underline" %></td>
+          <td class="px-4 py-3"><%= sale.nozzle.tank.fuel_type.name %></td>
+          <td class="px-4 py-3"><%= sale.vehicle_number %></td>
+          <td class="px-4 py-3 whitespace-nowrap"><%= litres(sale.litres) %></td>
+          <td class="px-4 py-3 whitespace-nowrap"><%= money(sale.amount) %></td>
+        </tr>
+      <% end %>
+    <% end %>
+  </div>
+  <div>
+    <h2 class="mb-2 text-sm font-semibold">Payments</h2>
+    <%= render layout: "shared/table", locals: { headers: ["Date", "Method", "Amount", "Ref", ""], empty: "No payments." } do %>
+      <% @payments.each do |payment| %>
+        <tr>
+          <td class="px-4 py-3 whitespace-nowrap"><%= fmt_date(payment.paid_on) %></td>
+          <td class="px-4 py-3"><%= payment.payment_method.humanize %></td>
+          <td class="px-4 py-3 whitespace-nowrap"><%= money(payment.amount) %></td>
+          <td class="px-4 py-3"><%= payment.reference %></td>
+          <td class="px-4 py-3 text-right"><%= link_to "Edit", edit_payment_path(payment), class: "text-sky-700 hover:underline" if can?(:update, payment) %></td>
+        </tr>
+      <% end %>
+    <% end %>
+  </div>
+</div>

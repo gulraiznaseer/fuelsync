@@ -1,0 +1,22 @@
+<% content_for :title, "Edit #{@sale.payment_method} sale" %>
+<% content_for :actions do %>
+  <%= render "shared/delete_button", path: sale_path(@sale), confirm: "Delete this sale? Shift totals will be recalculated." if can?(:destroy, @sale) %>
+<% end %>
+
+<%= form_with model: @sale, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+  <%= render "shared/form_errors", record: @sale %>
+  <p class="text-sm text-gray-600"><%= @sale.nozzle.name %> · Rate <%= money(@sale.rate_per_litre) %>/L (fixed for the shift)</p>
+  <% if @sale.credit? %>
+    <% unless @sale.tank_return? %>
+      <%= form_field f, :customer_id, as: :select, label: "Customer", choices: Customer.regular.where(station: @sale.shift.station).ordered.pluck(:name, :id) %>
+      <%= form_field f, :vehicle_number, label: "Vehicle no" %>
+    <% end %>
+    <%= form_field f, :litres, as: :number_field, step: "0.01", min: "0.01", hint: "Amount is recalculated from litres." %>
+  <% else %>
+    <%= form_field f, :card_machine_id, as: :select, label: "Card machine", choices: CardMachine.where(station: @sale.shift.station).ordered.map { |m| [m.name, m.id] } %>
+    <%= form_field f, :invoice_number, label: "Invoice no" %>
+    <%= form_field f, :batch_number, label: "Batch no" %>
+    <%= form_field f, :amount, as: :number_field, step: "0.01", min: "0.01" %>
+  <% end %>
+  <%= render "shared/form_actions", form: f, cancel_path: shift_path(@sale.shift) %>
+<% end %>

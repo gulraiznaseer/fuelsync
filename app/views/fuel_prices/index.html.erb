@@ -1,0 +1,35 @@
+<% content_for :title, "Fuel prices" %>
+<% content_for :actions do %>
+  <%= link_to "Set new price", new_fuel_price_path(station_id: current_station&.id), class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, FuelPrice) %>
+<% end %>
+
+<%= render "shared/station_picker", path: fuel_prices_path %>
+
+<% if @current_prices.any? %>
+  <div class="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <% @current_prices.each do |fuel_type, price, upcoming| %>
+      <div class="rounded-lg border border-gray-200 bg-white p-4">
+        <div class="text-sm text-gray-500"><%= fuel_type.name %> · today</div>
+        <div class="mt-1 text-2xl font-semibold"><%= price ? money(price.price_per_litre) : tag.span("Not set", class: "text-red-700") %></div>
+        <% if upcoming %>
+          <div class="mt-1 text-xs text-amber-700">From <%= fmt_date(upcoming.effective_from) %>: <%= money(upcoming.price_per_litre) %> — close open shifts at midnight.</div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<h2 class="mb-2 text-sm font-semibold">Price history</h2>
+<%= render layout: "shared/table", locals: { headers: ["Effective from", "Station", "Fuel", "Price / litre", "Set by", ""] } do %>
+  <% @fuel_prices.each do |price| %>
+    <tr>
+      <td class="px-4 py-3 whitespace-nowrap"><%= fmt_date(price.effective_from) %><%= tag.span(" upcoming", class: "text-xs text-amber-700") if price.future? %></td>
+      <td class="px-4 py-3"><%= price.station.name %></td>
+      <td class="px-4 py-3"><%= price.fuel_type.name %></td>
+      <td class="px-4 py-3 font-medium"><%= money(price.price_per_litre) %></td>
+      <td class="px-4 py-3"><%= price.created_by.name %></td>
+      <td class="px-4 py-3 text-right"><%= link_to "Edit", edit_fuel_price_path(price), class: "text-sky-700 hover:underline" if can?(:update, price) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<%= render "shared/pagination", pagy: @pagy %>

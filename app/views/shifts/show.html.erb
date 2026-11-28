@@ -1,0 +1,87 @@
+<% content_for :title, "Shift · #{@shift.user.name}" %>
+<% content_for :actions do %>
+  <% if @shift.open? && can?(:close, @shift) %>
+    <%= link_to "Close shift", close_form_shift_path(@shift), class: "rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-500" %>
+  <% elsif @shift.closed? %>
+    <button type="button" onclick="window.print()" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50">Print report</button>
+  <% end %>
+<% end %>
+
+<div class="mb-6 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-600">
+  <span><%= shift_status_badge(@shift) %></span>
+  <span>Station: <strong><%= @shift.station.name %></strong></span>
+  <span>Started: <strong><%= fmt_time(@shift.started_at) %></strong></span>
+  <% if @shift.closed? %><span>Ended: <strong><%= fmt_time(@shift.ended_at) %></strong> by <%= @shift.closed_by.name %></span><% end %>
+  <span>Prices of <strong><%= fmt_date(@shift.price_date) %></strong></span>
+</div>
+
+<% if @shift.open? && FuelPrice.where(station: @shift.station).where("effective_from > ?", @shift.price_date).where(effective_from: ..Time.zone.tomorrow).exists? %>
+  <div class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">A new fuel price starts at midnight. Close this shift at 12:00 and open a new one.</div>
+<% end %>
+
+<% if @new_sale %>
+  <div class="mb-6 rounded-lg border border-gray-200 bg-white p-4 no-print">
+    <div class="mb-3 flex gap-2 text-sm">
+      <% [["Credit sale", "credit"], ["Card sale", "card"], ["Tank return", "return"]].each do |label, method| %>
+        <%= link_to label, shift_path(@shift, method: method), class: "rounded-md px-3 py-1 #{(params[:method].presence || 'credit') == method ? 'bg-slate-800 text-white' : 'border border-gray-300'}" %>
+      <% end %>
+    </div>
+    <% method = params[:method].presence || "credit" %>
+    <%= form_with model: @new_sale, url: shift_sales_path(@shift), class: "grid gap-3 sm:grid-cols-2 lg:grid-cols-4",
+          data: { controller: "review sale-calc", action: "submit->review#intercept" } do |f| %>
+      <%= f.hidden_field :client_uuid %>
+      <%= f.hidden_field :payment_method, value: method == "card" ? "card" : "credit" %>
+      <%= hidden_field_tag :tank_return, "1" if method == "return" %>
+      <%= form_field f, :nozzle_id, as: :select, label: "Nozzle", choices: nozzle_choices_for(@shift), include_blank: "Select nozzle",
+            data: { sale_calc_target: "nozzle", action: "change->sale-calc#update" } %>
+      <% if method == "credit" %>
+        <%= form_field f, :customer_id, as: :select, label: "Customer", choices: Customer.regular.active.where(station: @shift.station).ordered.pluck(:name, :id), include_blank: "Select customer" %>
+        <%= form_field f, :vehicle_number, label: "Vehicle no" %>
+      <% elsif method == "card" %>
+        <%= form_field f, :card_machine_id, as: :select, label: "Card machine", choices: CardMachine.active.where(station: @shift.station).ordered.map { |m| [m.name, m.id] }, include_blank: "Select machine" %>
+        <%= form_field f, :invoice_number, label: "Invoice no" %>
+        <%= form_field f, :batch_number, label: "Batch no" %>
+      <% end %>
+      <% unless method == "card" %>
+        <%= form_field f, :litres, as: :number_field, step: "0.01", min: "0.01", label: "Litres", data: { sale_calc_target: "litres", action: "input->sale-calc#update" } %>
+      <% end %>
+      <%= form_field f, :amount, as: :number_field, step: "0.01", min: "0.01", label: method == "card" ? "Amount" : "or Amount",
+            data: { sale_calc_target: "amount", action: "input->sale-calc#update" } %>
+      <div class="flex items-end gap-3 sm:col-span-2 lg:col-span-4">
+        <%= f.submit method == "return" ? "Record tank return" : "Record #{method} sale", class: "rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 cursor-pointer" %>
+        <span class="text-sm text-gray-600" data-sale-calc-target="output"></span>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<h2 class="mb-2 text-sm font-semibold">Meters</h2>
+<%= render "reconciliation", shift: @shift, reconciliation: @reconciliation %>
+
+<h2 class="mt-6 mb-2 text-sm font-semibold">Credit & card sales (<%= @sales.size %>)</h2>
+<%= render layout: "shared/table", locals: { headers: ["Time", "Type", "Nozzle", "Customer / Card", "Litres", "Amount", ""], empty: "No credit or card sales yet." } do %>
+  <% @sales.each do |sale| %>
+    <tr>
+      <td class="px-4 py-3 whitespace-nowrap"><%= sale.occurred_at.strftime("%I:%M %p") %></td>
+      <td class="px-4 py-3"><%= sale.tank_return? ? "Tank return" : sale.payment_method.capitalize %></td>
+      <td class="px-4 py-3"><%= sale.nozzle.pump.label %> · <%= sale.nozzle.label %></td>
+      <td class="px-4 py-3">
+        <% if sale.credit? %><%= sale.customer.name %><%= " · #{sale.vehicle_number}" if sale.vehicle_number %>
+        <% else %><%= sale.card_machine.bank_name %> · Inv <%= sale.invoice_number %> / Batch <%= sale.batch_number %><% end %>
+      </td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= litres(sale.litres) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(sale.amount) %></td>
+      <td class="px-4 py-3 text-right no-print"><%= link_to "Edit", edit_sale_path(sale), class: "text-sky-700 hover:underline" if can?(:update, sale) %></td>
+    </tr>
+  <% end %>
+<% end %>
+
+<% if @shift.notes.present? %>
+  <p class="mt-4 text-sm text-gray-600"><strong>Notes:</strong> <%= simple_format(@shift.notes, {}, wrapper_tag: "span") %></p>
+<% end %>
+<% if @shift.closed? %>
+  <div class="mt-10 hidden grid-cols-2 gap-10 text-sm print:grid">
+    <div class="border-t border-gray-400 pt-2">Attendant signature</div>
+    <div class="border-t border-gray-400 pt-2">Manager signature</div>
+  </div>
+<% end %>
