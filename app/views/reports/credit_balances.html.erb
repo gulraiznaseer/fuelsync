@@ -1,0 +1,17 @@
+<% content_for :title, "Customer credit balances" %>
+<%= render "header", path: credit_balances_reports_path, as_of: true do |f| %>
+  <label class="flex items-center gap-2 pb-2 text-sm"><%= f.check_box :include_zero, { checked: params[:include_zero] == "1" }, "1", nil %> Show zero balances</label>
+<% end %>
+<%= render layout: "shared/table", locals: { headers: ["Customer", "Station", "Phone", "Total credit", "Total paid", "Balance"], empty: "No outstanding balances." } do %>
+  <% @report.rows.each do |row| %>
+    <tr>
+      <td class="px-4 py-3"><%= link_to row.customer.name, customer_path(row.customer), class: "text-sky-700 hover:underline" %></td>
+      <td class="px-4 py-3"><%= row.customer.station.name %></td>
+      <td class="px-4 py-3"><%= row.customer.phone %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(row.credit) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(row.paid) %></td>
+      <td class="px-4 py-3 whitespace-nowrap font-medium <%= 'text-red-700' if row.balance.positive? %>"><%= money(row.balance) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<p class="mt-3 text-sm">Total outstanding: <strong><%= money(@report.total_balance) %></strong></p>

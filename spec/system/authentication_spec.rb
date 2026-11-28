@@ -5,7 +5,8 @@ RSpec.describe "Authentication" do
 
   it "signs in and out" do
     sign_in(user)
-    expect(page).to have_content("Welcome, Bilal Manager")
+    expect(page).to have_content("Dashboard")
+    expect(page).to have_content("Bilal Manager")
 
     click_button "Sign out"
     expect(page).to have_button("Sign in")

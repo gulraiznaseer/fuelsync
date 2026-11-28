@@ -136,3 +136,12 @@ Confirmed decisions. Update this file whenever a new decision is confirmed.
 - Editing/deleting a sale on a closed shift re-snapshots the shift totals and updates the attendant's shortage due; blocked if that due was already settled.
 - Built-in "Tank Return" customer per station; it can't receive payments.
 - Shifts, nozzle readings, sales and payments have a `client_uuid` (offline groundwork); forms send one so double-submits create nothing twice.
+
+## Dashboard & reports (Phase 4)
+- Dashboard: today's sales by fuel type (litres, amount), tank stock with low-stock warning, open shifts, open staff dues total, customer credit outstanding.
+- Admin with many stations: dashboard combines all stations, with a station filter.
+- Reports: daily sales (per day + fuel: litres, amount, credit, card, expected cash), stock movement per tank (opening, purchases, sales, tank returns, dip variance, corrections, closing), customer credit balances as of a date, supplier balances as of a date.
+- Every report: date filter, CSV export, printable.
+- Reports visible to admins and managers (own station). Attendants see only their own open shift on the dashboard.
+- A shift's sales count on the **date the shift started** (same date its prices come from). Night shift 8pm–8am counts on the start day. *(Confirm.)*
+- Supplier balances report is company-wide (suppliers are shared).

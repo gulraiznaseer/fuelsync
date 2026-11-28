@@ -1,0 +1,7 @@
+<%# locals: (label:, value:, hint: nil, tone: nil, link: nil) -%>
+<% classes = { "warn" => "border-amber-300 bg-amber-50", "bad" => "border-red-300 bg-red-50" }.fetch(tone.to_s, "border-gray-200 bg-white") %>
+<%= tag.div(class: "rounded-lg border p-4 #{classes}") do %>
+  <div class="text-sm text-gray-500"><%= label %></div>
+  <div class="mt-1 text-2xl font-semibold"><%= link ? link_to(value, link, class: "hover:underline") : value %></div>
+  <% if hint %><div class="mt-1 text-xs text-gray-500"><%= hint %></div><% end %>
+<% end %>

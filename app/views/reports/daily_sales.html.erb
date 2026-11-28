@@ -1,0 +1,27 @@
+<% content_for :title, "Daily sales" %>
+<%= render "header", path: daily_sales_reports_path %>
+<p class="mb-3 text-xs text-gray-500">From closed shifts, by the date each shift started.</p>
+<% totals = @report.totals %>
+<%= render layout: "shared/table", locals: { headers: ["Date", "Fuel", "Litres", "Amount", "Credit", "Card", "Expected cash"], empty: "No closed shifts in this period." } do %>
+  <% @report.rows.each do |row| %>
+    <tr>
+      <td class="px-4 py-3 whitespace-nowrap"><%= fmt_date(row.date) %></td>
+      <td class="px-4 py-3"><%= row.fuel_type %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= litres(row.litres) %><%= tag.span(" (#{litres(row.tank_return_litres)} returned)", class: "text-xs text-gray-500") if row.tank_return_litres.positive? %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(row.amount) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(row.credit) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(row.card) %></td>
+      <td class="px-4 py-3 whitespace-nowrap font-medium"><%= money(row.expected_cash) %></td>
+    </tr>
+  <% end %>
+  <% if @report.rows.any? %>
+    <tr class="bg-gray-50 font-semibold">
+      <td class="px-4 py-3" colspan="2">Total</td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= litres(totals[:litres]) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(totals[:amount]) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(totals[:credit]) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(totals[:card]) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(totals[:expected_cash]) %></td>
+    </tr>
+  <% end %>
+<% end %>

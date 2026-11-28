@@ -1,0 +1,35 @@
+<%# locals: (path:, as_of: false, stations: true) -%>
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3 no-print">
+  <%= form_with url: path, method: :get, class: "flex flex-wrap items-end gap-3" do |f| %>
+    <% if stations && !current_user.station_role? %>
+      <div>
+        <%= f.label :station_id, "Station", class: "block text-xs text-gray-600" %>
+        <%= f.select :station_id, station_choices_for_context, { include_blank: "All stations", selected: current_station&.id }, class: ::FieldsHelper::INPUT_CLASSES %>
+      </div>
+    <% end %>
+    <% if as_of %>
+      <div>
+        <%= f.label :as_of, "As of", class: "block text-xs text-gray-600" %>
+        <%= f.date_field :as_of, value: self.as_of, class: ::FieldsHelper::INPUT_CLASSES %>
+      </div>
+    <% else %>
+      <div>
+        <%= f.label :from, "From", class: "block text-xs text-gray-600" %>
+        <%= f.date_field :from, value: date_from, class: ::FieldsHelper::INPUT_CLASSES %>
+      </div>
+      <div>
+        <%= f.label :to, "To", class: "block text-xs text-gray-600" %>
+        <%= f.date_field :to, value: date_to, class: ::FieldsHelper::INPUT_CLASSES %>
+      </div>
+    <% end %>
+    <%= yield f if block_given? %>
+    <%= f.submit "Show", class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm hover:bg-gray-50 cursor-pointer" %>
+  <% end %>
+  <div class="flex gap-2">
+    <%= link_to "Download CSV", url_for(request.query_parameters.merge(format: :csv)), class: "rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50" %>
+    <button type="button" onclick="window.print()" class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50">Print</button>
+  </div>
+</div>
+<p class="mb-3 hidden text-sm text-gray-600 print:block">
+  <%= current_station&.name || "All stations" %> · <%= as_of ? "As of #{fmt_date(self.as_of)}" : "#{fmt_date(date_from)} – #{fmt_date(date_to)}" %>
+</p>

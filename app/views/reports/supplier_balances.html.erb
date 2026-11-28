@@ -1,0 +1,14 @@
+<% content_for :title, "Supplier balances" %>
+<%= render "header", path: supplier_balances_reports_path, as_of: true, stations: false %>
+<p class="mb-3 text-xs text-gray-500">Suppliers are shared across all stations of the company.</p>
+<%= render layout: "shared/table", locals: { headers: ["Supplier", "Total purchased", "Total paid", "Balance (we owe)"], empty: "No suppliers." } do %>
+  <% @report.rows.each do |row| %>
+    <tr>
+      <td class="px-4 py-3"><%= link_to row.supplier.name, supplier_path(row.supplier), class: "text-sky-700 hover:underline" %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(row.purchased) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= money(row.paid) %></td>
+      <td class="px-4 py-3 whitespace-nowrap font-medium"><%= money(row.balance) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<p class="mt-3 text-sm">Total owed: <strong><%= money(@report.total_balance) %></strong></p>

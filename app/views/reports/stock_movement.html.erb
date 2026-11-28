@@ -1,0 +1,30 @@
+<% content_for :title, "Stock movement" %>
+<%= render "header", path: stock_movement_reports_path %>
+<% totals = @report.totals %>
+<%= render layout: "shared/table", locals: { headers: ["Tank", "Opening", "Purchases", "Sales", "Tank returns", "Dip variance", "Corrections", "Closing"], empty: "No tanks." } do %>
+  <% @report.rows.each do |row| %>
+    <tr>
+      <td class="px-4 py-3"><%= link_to "#{row.tank.station.name} / #{row.tank.name}", tank_path(row.tank), class: "text-sky-700 hover:underline" %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= litres(row.opening) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(row.purchases + row.opening_entries) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(row.sales) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(row.tank_returns) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(row.dip_variance) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(row.corrections) %></td>
+      <td class="px-4 py-3 whitespace-nowrap font-medium"><%= litres(row.closing) %></td>
+    </tr>
+  <% end %>
+  <% if @report.rows.size > 1 %>
+    <tr class="bg-gray-50 font-semibold">
+      <td class="px-4 py-3">Total</td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= litres(totals[:opening]) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(totals[:purchases] + totals[:opening_entries]) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(totals[:sales]) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(totals[:tank_returns]) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(totals[:dip_variance]) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= signed_litres(totals[:corrections]) %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= litres(totals[:closing]) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<p class="mt-3 text-xs text-gray-500">Purchases include opening stock entered when a tank was created. Dip variance is negative when the dip found less fuel than the system expected.</p>

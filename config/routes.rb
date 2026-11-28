@@ -40,6 +40,15 @@ Rails.application.routes.draw do
     patch :settle, on: :member
   end
 
+  resources :reports, only: :index do
+    collection do
+      get :daily_sales, path: "daily-sales"
+      get :stock_movement, path: "stock-movement"
+      get :credit_balances, path: "credit-balances"
+      get :supplier_balances, path: "supplier-balances"
+    end
+  end
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "dashboard#show"

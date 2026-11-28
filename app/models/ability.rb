@@ -42,6 +42,7 @@ class Ability
     can :read, StockMovement, company_id: user.company_id
     can :manage, [ FuelPrice, Pump, Nozzle, CardMachine, Customer, Payment, Sale, StaffDue ], company_id: user.company_id
     can %i[read create close], Shift, company_id: user.company_id
+    can :read, :reports
   end
 
   # Runs one station; manages its attendants.
@@ -62,6 +63,7 @@ class Ability
     can %i[read create close], Shift, station_id: user.station_id
     can :manage, Sale, shift: { station_id: user.station_id }
     can %i[read settle], StaffDue, station_id: user.station_id
+    can :read, :reports
   end
 
   # Attendants work their own shifts only.

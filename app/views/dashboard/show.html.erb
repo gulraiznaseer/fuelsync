@@ -1,22 +1,93 @@
 <% content_for :title, "Dashboard" %>
 
-<div class="rounded-lg border border-gray-200 bg-white p-6">
-  <h2 class="text-base font-semibold">Welcome, <%= current_user.name %></h2>
-  <p class="mt-1 text-sm text-gray-600">
-    <%= role_label(current_user.role) %>
-    <%= "· #{current_user.company.name}" if current_user.company %>
-    <%= "· #{current_user.station.name}" if current_user.station %>
-  </p>
+<% if current_user.super_admin? && !viewing_company %>
+  <div class="grid gap-4 sm:grid-cols-3">
+    <%= render "shared/stat", label: "Companies", value: Company.count, hint: "#{Company.active.count} active", link: companies_path %>
+    <%= render "shared/stat", label: "Stations", value: ActsAsTenant.without_tenant { Station.count } %>
+    <%= render "shared/stat", label: "Users", value: User.count %>
+  </div>
+  <p class="mt-6 text-sm text-gray-600">Open a company and choose <strong>View company data</strong> to see its dashboard (read-only).</p>
 
-  <% if @stations.any? %>
-    <h3 class="mt-6 text-sm font-medium text-gray-700">Stations</h3>
-    <ul class="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <% @stations.each do |station| %>
-        <li class="rounded-md border border-gray-200 p-4">
-          <div class="font-medium"><%= station.name %></div>
-          <div class="text-sm text-gray-500"><%= station.city %></div>
-        </li>
-      <% end %>
-    </ul>
+<% elsif current_user.attendant? %>
+  <% if @my_shift %>
+    <div class="rounded-lg border border-emerald-300 bg-emerald-50 p-5">
+      <div class="text-sm text-emerald-800">Your shift is open since <strong><%= fmt_time(@my_shift.started_at) %></strong></div>
+      <ul class="mt-2 text-sm text-gray-700">
+        <% @my_shift.nozzle_readings.each do |reading| %>
+          <li><%= reading.nozzle.name %> · opening <%= number_with_delimiter(format("%.2f", reading.opening_meter)) %> · <%= money(reading.rate_per_litre) %>/L</li>
+        <% end %>
+      </ul>
+      <%= link_to "Go to my shift", shift_path(@my_shift), class: "mt-4 inline-block rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500" %>
+    </div>
+  <% else %>
+    <div class="rounded-lg border border-gray-200 bg-white p-5">
+      <p class="text-sm text-gray-600">You have no open shift.</p>
+      <%= link_to "Open shift", new_shift_path, class: "mt-3 inline-block rounded-md bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500" %>
+    </div>
   <% end %>
-</div>
+  <% if @my_open_dues.positive? %>
+    <p class="mt-4 text-sm text-red-700">You have unsettled cash shortages of <strong><%= money(@my_open_dues) %></strong>.</p>
+  <% end %>
+
+<% else %>
+  <%= render "shared/station_picker", path: root_path %>
+
+  <% if @upcoming_prices.any? && @open_shifts.any? %>
+    <div class="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      New fuel prices start at midnight (<%= @upcoming_prices.map { |p| "#{p.fuel_type.name} #{money(p.price_per_litre)}" }.uniq.to_sentence %>). Close open shifts at 12:00.
+    </div>
+  <% end %>
+
+  <% by_fuel = @sales_today.by_fuel_type %>
+  <% low_tanks = @tanks.select(&:low_stock?) %>
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <%= render "shared/stat", label: "Today's sales", value: money(@sales_today.totals[:amount]), hint: "#{litres(@sales_today.totals[:litres])} · closed shifts" %>
+    <%= render "shared/stat", label: "Open shifts", value: @open_shifts.size, link: shifts_path(status: "open") %>
+    <%= render "shared/stat", label: "Credit outstanding", value: money(@credit_outstanding), link: credit_balances_reports_path(station_id: current_station&.id) %>
+    <%= render "shared/stat", label: "Open staff dues", value: money(@open_dues.sum(:amount)), hint: "#{@open_dues.distinct.count(:user_id)} attendant(s)",
+          tone: (@open_dues.exists? ? "warn" : nil), link: staff_dues_path(status: "open") %>
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-2">
+    <section>
+      <h2 class="mb-2 text-sm font-semibold">Today's sales by fuel</h2>
+      <%= render layout: "shared/table", locals: { headers: ["Fuel", "Litres", "Amount"], empty: "No closed shifts today yet." } do %>
+        <% by_fuel.each do |fuel, totals| %>
+          <tr>
+            <td class="px-4 py-3 font-medium"><%= fuel %></td>
+            <td class="px-4 py-3"><%= litres(totals[:litres]) %></td>
+            <td class="px-4 py-3"><%= money(totals[:amount]) %></td>
+          </tr>
+        <% end %>
+      <% end %>
+
+      <h2 class="mt-6 mb-2 text-sm font-semibold">Open shifts</h2>
+      <%= render layout: "shared/table", locals: { headers: ["Attendant", "Station", "Nozzles", "Since"], empty: "No open shifts." } do %>
+        <% @open_shifts.each do |shift| %>
+          <tr>
+            <td class="px-4 py-3"><%= link_to shift.user.name, shift, class: "text-sky-700 hover:underline" %></td>
+            <td class="px-4 py-3"><%= shift.station.name %></td>
+            <td class="px-4 py-3"><%= shift.nozzle_readings.map { |r| "#{r.nozzle.pump.label}·#{r.nozzle.label}" }.join(", ") %></td>
+            <td class="px-4 py-3 whitespace-nowrap"><%= fmt_time(shift.started_at) %></td>
+          </tr>
+        <% end %>
+      <% end %>
+    </section>
+
+    <section>
+      <h2 class="mb-2 text-sm font-semibold">Tank stock <%= tag.span("· #{low_tanks.size} low", class: "text-red-700") if low_tanks.any? %></h2>
+      <div class="space-y-3">
+        <% @tanks.each do |tank| %>
+          <%= link_to tank_path(tank), class: "block rounded-lg border #{tank.low_stock? ? 'border-red-300' : 'border-gray-200'} bg-white p-3 hover:border-sky-300" do %>
+            <div class="mb-2 flex justify-between text-sm">
+              <span class="font-medium"><%= tank.label %> · <%= tank.fuel_type.name %></span>
+              <span class="text-gray-500"><%= tank.station.name %></span>
+            </div>
+            <%= stock_bar(tank) %>
+          <% end %>
+        <% end %>
+        <% if @tanks.empty? %><p class="text-sm text-gray-500">No tanks yet.</p><% end %>
+      </div>
+    </section>
+  </div>
+<% end %>

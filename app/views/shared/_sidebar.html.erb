@@ -18,6 +18,7 @@
       <%= nav_link "Customers", customers_path if can?(:index, Customer) && !current_user.attendant? %>
       <%= nav_link "Staff dues", staff_dues_path if can?(:index, StaffDue) %>
     <% end %>
+    <%= nav_link "Reports", reports_path if can?(:read, :reports) %>
     <% if can?(:index, Tank) %>
       <div class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Stock</div>
       <%= nav_link "Tanks", tanks_path %>
