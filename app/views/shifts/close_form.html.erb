@@ -12,7 +12,7 @@
 
   <fieldset class="space-y-3">
     <legend class="mb-1 text-sm font-medium text-gray-700">Closing meters</legend>
-    <% @shift.nozzle_readings.includes(nozzle: [:pump, { tank: :fuel_type }]).sort_by { |r| r.nozzle.name }.each do |reading| %>
+    <% @shift.nozzle_readings.includes(nozzle: { tank: :fuel_type }).sort_by { |r| r.nozzle.name }.each do |reading| %>
       <div class="flex flex-wrap items-center gap-3">
         <label for="closing_<%= reading.id %>" class="flex-1 text-sm"><%= reading.nozzle.name %></label>
         <span class="text-xs text-gray-500">Opening <%= number_with_delimiter(format("%.2f", reading.opening_meter)) %></span>

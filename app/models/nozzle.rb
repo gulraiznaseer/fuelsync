@@ -1,29 +1,24 @@
 class Nozzle < ApplicationRecord
-  acts_as_tenant :company
+  include StationScoped
   audited
 
-  belongs_to :pump
   belongs_to :tank
   has_many :nozzle_readings, dependent: :restrict_with_error
   has_many :sales, dependent: :restrict_with_error
   has_one :fuel_type, through: :tank
 
-  validates :label, presence: true, uniqueness: { scope: :pump_id, case_sensitive: false }
+  validates :label, presence: true, uniqueness: { scope: :station_id, case_sensitive: false }
   validates :initial_meter, numericality: { greater_than_or_equal_to: 0 }
   validate :tank_in_same_station
 
-  before_validation { self.company = pump.station&.company if pump }
-
   scope :active, -> { where(active: true) }
-  scope :ordered, -> { joins(:pump).order("pumps.label", :label) }
-  scope :for_station, ->(station) { joins(:pump).where(pumps: { station_id: station }) }
+  scope :ordered, -> { order(:label) }
+  scope :for_station, ->(station) { where(station: station) }
   # Not currently in an open shift.
   scope :available, -> { where.not(id: NozzleReading.open.select(:nozzle_id)) }
 
-  delegate :station, :station_id, to: :pump
-
   def name
-    "#{pump.label} · #{label} (#{tank.fuel_type.name})"
+    "#{label} (#{tank.fuel_type.name})"
   end
 
   # Opening meter for the next shift: the last closing reading, or the initial meter.
@@ -38,6 +33,6 @@ class Nozzle < ApplicationRecord
   private
 
   def tank_in_same_station
-    errors.add(:tank, "must be in the same station as the pump") if tank && pump && tank.station_id != pump.station_id
+    errors.add(:tank, "must be in the same station") if tank && station && tank.station != station
   end
 end

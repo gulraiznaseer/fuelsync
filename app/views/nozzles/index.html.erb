@@ -1,0 +1,21 @@
+<% content_for :title, "Nozzles" %>
+<% content_for :actions do %>
+  <%= link_to "Add nozzle", new_nozzle_path(station_id: current_station&.id), class: "rounded-md bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-500" if can?(:create, Nozzle) %>
+<% end %>
+
+<%= render "shared/station_picker", path: nozzles_path %>
+
+<%= render layout: "shared/table", locals: { headers: ["Nozzle", "Tank", "Fuel", "Station", "Current meter", "Status", ""], empty: "No nozzles yet." } do %>
+  <% @nozzles.each do |nozzle| %>
+    <tr>
+      <td class="px-4 py-3 font-medium"><%= nozzle.label %><%= tag.span(" · in open shift", class: "text-xs text-emerald-700") if nozzle.in_open_shift? %></td>
+      <td class="px-4 py-3"><%= nozzle.tank.label %></td>
+      <td class="px-4 py-3"><%= nozzle.tank.fuel_type.name %></td>
+      <td class="px-4 py-3"><%= nozzle.station.name %></td>
+      <td class="px-4 py-3 whitespace-nowrap"><%= number_with_delimiter(format("%.2f", nozzle.last_meter)) %></td>
+      <td class="px-4 py-3"><%= status_badge(nozzle.active) %></td>
+      <td class="px-4 py-3 text-right"><%= link_to "Edit", edit_nozzle_path(nozzle), class: "text-sky-700 hover:underline" if can?(:update, nozzle) %></td>
+    </tr>
+  <% end %>
+<% end %>
+<%= render "shared/pagination", pagy: @pagy %>

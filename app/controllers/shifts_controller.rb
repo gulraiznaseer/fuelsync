@@ -14,7 +14,7 @@ class ShiftsController < ApplicationController
 
   def show
     @reconciliation = @shift.reconciliation
-    @sales = @shift.sales.includes(:customer, :card_machine, nozzle: :pump).recent_first
+    @sales = @shift.sales.includes(:customer, :card_machine, :nozzle).recent_first
     return unless @shift.open? && can?(:create, Sale.new(shift: @shift))
 
     @new_sale = Sale.new(payment_method: params[:method].presence_in(%w[credit card]) || "credit", client_uuid: SecureRandom.uuid)
@@ -72,7 +72,7 @@ class ShiftsController < ApplicationController
     return unless @station
 
     @attendants = current_user.attendant? ? [ current_user ] : User.active.where(station: @station).where.not(id: Shift.open.select(:user_id)).ordered
-    @nozzles = Nozzle.for_station(@station).active.available.includes(:pump, tank: :fuel_type).ordered
+    @nozzles = Nozzle.for_station(@station).active.available.includes(tank: :fuel_type).ordered
     @prices = @nozzles.map { |n| n.tank.fuel_type }.uniq.index_with { |ft| FuelPrice.for(station: @station, fuel_type: ft) }
   end
 

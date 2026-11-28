@@ -29,7 +29,7 @@
     <div class="px-3 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Setup</div>
     <%= nav_link "Fuel types", fuel_types_path if current_user.super_admin? %>
     <%= nav_link "Fuel prices", fuel_prices_path if can?(:index, FuelPrice) && !current_user.attendant? %>
-    <%= nav_link "Pumps & nozzles", pumps_path if can?(:create, Pump) %>
+    <%= nav_link "Nozzles", nozzles_path if can?(:create, Nozzle) %>
     <%= nav_link "Card machines", card_machines_path if can?(:create, CardMachine) %>
     <% if can?(:create, User) || current_user.super_admin? %>
       <%= nav_link "Users", users_path %>

@@ -1,14 +1,21 @@
 <% used = nozzle.persisted? && nozzle.nozzle_readings.exists? %>
-<%= form_with model: nozzle.new_record? ? [pump, nozzle] : nozzle, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
+<% station = nozzle.station %>
+<%= form_with model: nozzle, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
   <%= render "shared/form_errors", record: nozzle %>
-  <p class="text-sm text-gray-600">Pump: <strong><%= pump.label %></strong> · <%= pump.station.name %></p>
-  <%= form_field f, :label, placeholder: "e.g. N1" %>
+  <% if nozzle.new_record? && !current_user.station_role? %>
+    <%= form_field f, :station_id, as: :select, label: "Station", choices: station_choices_for_context, include_blank: "Select station",
+          hint: "Pick the station first, then its tank." %>
+  <% elsif station %>
+    <p class="text-sm text-gray-600">Station: <strong><%= station.name %></strong></p>
+  <% end %>
+  <%= form_field f, :label, label: "Nozzle name", placeholder: "e.g. Nozzle 1" %>
   <% if used %>
     <p class="text-sm text-gray-600">Tank: <strong><%= nozzle.tank.name %></strong> · Initial meter: <%= nozzle.initial_meter %> (fixed after first shift)</p>
   <% else %>
-    <%= form_field f, :tank_id, as: :select, label: "Tank", choices: pump.station.tanks.active.includes(:fuel_type).ordered.map { |t| [t.name, t.id] }, include_blank: "Select tank" %>
-    <%= form_field f, :initial_meter, as: :number_field, step: "0.01", min: "0", label: "Current meter reading", hint: "Used as the opening meter for this nozzle's first shift." %>
+    <% tanks = Tank.accessible_by(current_ability).active.includes(:station, :fuel_type).then { |t| station ? t.where(station: station) : t }.ordered %>
+    <%= form_field f, :tank_id, as: :select, label: "Tank", choices: tanks.map { |t| [current_user.station_role? || station ? t.name : "#{t.station.name} · #{t.name}", t.id] }, include_blank: "Select tank" %>
+    <%= form_field f, :initial_meter, as: :number_field, step: "0.01", min: "0", label: "Current meter reading", hint: "Used as the opening meter for this nozzle's first shift. Enter 0 for a new meter." %>
   <% end %>
   <%= form_field f, :active, as: :check_box %>
-  <%= render "shared/form_actions", form: f, cancel_path: pumps_path(station_id: pump.station_id) %>
+  <%= render "shared/form_actions", form: f, cancel_path: nozzles_path(station_id: station&.id) %>
 <% end %>

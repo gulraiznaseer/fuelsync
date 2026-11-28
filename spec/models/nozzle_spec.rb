@@ -1,27 +1,31 @@
 require "rails_helper"
 
-RSpec.describe Pump do
-  subject { build(:pump) }
-
-  it { is_expected.to belong_to(:station) }
-  it { is_expected.to have_many(:nozzles).dependent(:restrict_with_error) }
-  it { is_expected.to validate_presence_of(:label) }
-
-  it "rejects unknown statuses" do
-    expect(build(:pump, status: "broken")).not_to be_valid
-  end
-end
-
 RSpec.describe Nozzle do
   subject { build(:nozzle) }
 
-  it { is_expected.to belong_to(:pump) }
+  it { is_expected.to belong_to(:station) }
   it { is_expected.to belong_to(:tank) }
   it { is_expected.to have_many(:nozzle_readings).dependent(:restrict_with_error) }
   it { is_expected.to validate_presence_of(:label) }
 
-  it "requires the tank to be in the pump's station" do
+  it "has no pumps table" do
+    expect(ActiveRecord::Base.connection.table_exists?(:pumps)).to be false
+  end
+
+  it "requires a unique label per station" do
+    nozzle = create(:nozzle, label: "Nozzle A")
+    expect(build(:nozzle, station: nozzle.station, label: "nozzle a")).not_to be_valid
+    expect(build(:nozzle, label: "Nozzle A")).to be_valid
+  end
+
+  it "requires the tank to be in the same station" do
     expect(build(:nozzle, tank: create(:tank))).not_to be_valid
+  end
+
+  it "shows its fuel in the name" do
+    tank = create(:tank, fuel_type: create(:fuel_type, name: "Diesel"))
+    nozzle = create(:nozzle, label: "Nozzle 1", station: tank.station, tank: tank)
+    expect(nozzle.name).to eq("Nozzle 1 (Diesel)")
   end
 
   describe "#last_meter" do

@@ -67,7 +67,7 @@
           <tr>
             <td class="px-4 py-3"><%= link_to shift.user.name, shift, class: "text-sky-700 hover:underline" %></td>
             <td class="px-4 py-3"><%= shift.station.name %></td>
-            <td class="px-4 py-3"><%= shift.nozzle_readings.map { |r| "#{r.nozzle.pump.label}·#{r.nozzle.label}" }.join(", ") %></td>
+            <td class="px-4 py-3"><%= shift.nozzle_readings.map { |r| r.nozzle.label }.join(", ") %></td>
             <td class="px-4 py-3 whitespace-nowrap"><%= fmt_time(shift.started_at) %></td>
           </tr>
         <% end %>

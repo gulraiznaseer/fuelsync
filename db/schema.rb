@@ -157,16 +157,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200800) do
 
   create_table "nozzles", force: :cascade do |t|
     t.bigint "company_id", null: false
-    t.bigint "pump_id", null: false
+    t.bigint "station_id", null: false
     t.bigint "tank_id", null: false
     t.string "label", null: false
     t.decimal "initial_meter", precision: 14, scale: 2, default: "0.0", null: false
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "pump_id, lower((label)::text)", name: "index_nozzles_on_pump_and_lower_label", unique: true
+    t.index "station_id, lower((label)::text)", name: "index_nozzles_on_station_and_lower_label", unique: true
     t.index ["company_id"], name: "index_nozzles_on_company_id"
-    t.index ["pump_id"], name: "index_nozzles_on_pump_id"
+    t.index ["station_id"], name: "index_nozzles_on_station_id"
     t.index ["tank_id"], name: "index_nozzles_on_tank_id"
     t.check_constraint "initial_meter >= 0::numeric", name: "nozzles_initial_meter_not_negative"
   end
@@ -190,19 +190,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200800) do
     t.index ["received_by_id"], name: "index_payments_on_received_by_id"
     t.check_constraint "amount > 0::numeric", name: "payments_amount_positive"
     t.check_constraint "payment_method::text = ANY (ARRAY['cash'::character varying, 'bank_transfer'::character varying, 'cheque'::character varying, 'online'::character varying]::text[])", name: "payments_method_valid"
-  end
-
-  create_table "pumps", force: :cascade do |t|
-    t.bigint "company_id", null: false
-    t.bigint "station_id", null: false
-    t.string "label", null: false
-    t.string "status", default: "active", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index "station_id, lower((label)::text)", name: "index_pumps_on_station_and_lower_label", unique: true
-    t.index ["company_id"], name: "index_pumps_on_company_id"
-    t.index ["station_id"], name: "index_pumps_on_station_id"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'inactive'::character varying]::text[])", name: "pumps_status_valid"
   end
 
   create_table "sales", force: :cascade do |t|
@@ -457,13 +444,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200800) do
   add_foreign_key "nozzle_readings", "nozzles"
   add_foreign_key "nozzle_readings", "shifts"
   add_foreign_key "nozzles", "companies"
-  add_foreign_key "nozzles", "pumps"
+  add_foreign_key "nozzles", "stations"
   add_foreign_key "nozzles", "tanks"
   add_foreign_key "payments", "companies"
   add_foreign_key "payments", "customers"
   add_foreign_key "payments", "users", column: "received_by_id"
-  add_foreign_key "pumps", "companies"
-  add_foreign_key "pumps", "stations"
   add_foreign_key "sales", "card_machines"
   add_foreign_key "sales", "companies"
   add_foreign_key "sales", "customers"

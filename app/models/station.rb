@@ -5,7 +5,7 @@ class Station < ApplicationRecord
   has_many :users, dependent: :restrict_with_error
   has_many :tanks, dependent: :restrict_with_error
   has_many :fuel_purchases, dependent: :restrict_with_error
-  has_many :pumps, dependent: :restrict_with_error
+  has_many :nozzles, dependent: :restrict_with_error
   has_many :fuel_prices, dependent: :restrict_with_error
   has_many :card_machines, dependent: :restrict_with_error
   has_many :customers, dependent: :restrict_with_error

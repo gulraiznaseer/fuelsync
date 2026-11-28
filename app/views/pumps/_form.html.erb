@@ -1,9 +1,0 @@
-<%= form_with model: pump, class: "max-w-xl space-y-4 rounded-lg border border-gray-200 bg-white p-6", data: { controller: "review", action: "submit->review#intercept" } do |f| %>
-  <%= render "shared/form_errors", record: pump %>
-  <% if pump.new_record? && !current_user.station_role? %>
-    <%= form_field f, :station_id, as: :select, label: "Station", choices: station_choices_for_context, include_blank: "Select station" %>
-  <% end %>
-  <%= form_field f, :label, placeholder: "e.g. Pump 1" %>
-  <%= form_field f, :status, as: :select, choices: Pump.statuses.keys.map { |s| [s.humanize, s] } %>
-  <%= render "shared/form_actions", form: f, cancel_path: pumps_path %>
-<% end %>

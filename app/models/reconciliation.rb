@@ -17,7 +17,7 @@ class Reconciliation
   def lines
     @lines ||= begin
       recorded = shift.sales.group(:nozzle_id).sum(:litres)
-      shift.nozzle_readings.includes(nozzle: [ :pump, { tank: :fuel_type } ]).sort_by { |r| r.nozzle.name }.map do |reading|
+      shift.nozzle_readings.includes(nozzle: { tank: :fuel_type }).sort_by { |r| r.nozzle.name }.map do |reading|
         Line.new(reading: reading, meter_litres: reading.litres, meter_amount: reading.amount,
                  recorded_litres: recorded.fetch(reading.nozzle_id, 0.to_d))
       end

@@ -145,3 +145,7 @@ Confirmed decisions. Update this file whenever a new decision is confirmed.
 - Reports visible to admins and managers (own station). Attendants see only their own open shift on the dashboard.
 - A shift's sales count on the **date the shift started** (same date its prices come from). Night shift 8pm–8am counts on the start day. *(Confirm.)*
 - Supplier balances report is company-wide (suppliers are shared).
+
+## Changes after Phase 4
+- **Pumps removed.** Nozzles belong directly to a station and a tank; nozzle names are unique per station.
+- Deployment (Mina, production config) postponed; testing locally for now.

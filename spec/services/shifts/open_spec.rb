@@ -39,7 +39,7 @@ RSpec.describe Shifts::Open do
     result = call(nozzle_ids: [])
     expect(result).to be_failure
     second = described_class.call(station: forecourt.station, user: attendant, opened_by: attendant,
-                                  nozzle_ids: [ create(:nozzle, pump: forecourt.pump, tank: forecourt.tank).id ])
+                                  nozzle_ids: [ create(:nozzle, station: forecourt.station, tank: forecourt.tank).id ])
     expect(second).to be_failure
     expect(second.errors.join).to include("already has an open shift")
   end

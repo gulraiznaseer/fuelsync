@@ -12,7 +12,7 @@ module ShiftsHelper
   end
 
   def nozzle_choices_for(shift)
-    shift.nozzle_readings.includes(nozzle: [ :pump, { tank: :fuel_type } ]).sort_by { |r| r.nozzle.name }.map do |reading|
+    shift.nozzle_readings.includes(nozzle: { tank: :fuel_type }).sort_by { |r| r.nozzle.name }.map do |reading|
       [ "#{reading.nozzle.name} · #{money(reading.rate_per_litre)}/L", reading.nozzle_id, { data: { rate: reading.rate_per_litre.to_s } } ]
     end
   end

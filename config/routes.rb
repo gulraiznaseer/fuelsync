@@ -19,10 +19,7 @@ Rails.application.routes.draw do
   resources :tank_readings, path: "dips", except: :show
 
   resources :fuel_prices, path: "prices", except: :show
-  resources :pumps, except: %i[show destroy] do
-    resources :nozzles, only: %i[new create]
-  end
-  resources :nozzles, only: %i[edit update]
+  resources :nozzles, except: %i[show destroy]
   resources :card_machines, path: "card-machines", except: %i[show destroy]
   resources :customers, except: :destroy do
     resources :payments, only: %i[new create]

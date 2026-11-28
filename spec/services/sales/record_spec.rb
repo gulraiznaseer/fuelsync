@@ -62,7 +62,7 @@ RSpec.describe Sales::Record do
   end
 
   it "rejects a nozzle not in the shift" do
-    other = create(:nozzle, pump: forecourt.pump, tank: forecourt.tank)
+    other = create(:nozzle, station: forecourt.station, tank: forecourt.tank)
     expect(call(nozzle_id: other.id, payment_method: "credit", customer_id: customer.id, litres: "1")).to be_failure
   end
 

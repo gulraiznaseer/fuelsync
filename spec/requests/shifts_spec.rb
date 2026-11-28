@@ -58,12 +58,12 @@ RSpec.describe "Shifts and sales" do
       expect(sale.reload.litres).to eq(10)
     end
 
-    it "cannot manage prices, pumps, customers or payments" do
+    it "cannot manage prices, nozzles, customers or payments" do
       post fuel_prices_path, params: { fuel_price: { fuel_type_id: forecourt.fuel_type.id, price_per_litre: 1, effective_from: Date.tomorrow } }
-      post pumps_path, params: { pump: { label: "X" } }
+      post nozzles_path, params: { nozzle: { label: "X", tank_id: forecourt.tank.id } }
       post customers_path, params: { customer: { name: "X" } }
       post customer_payments_path(customer), params: { payment: { amount: 1, paid_on: Date.today, payment_method: "cash" } }
-      expect([ FuelPrice.where(price_per_litre: 1).count, Pump.where(label: "X").count, Customer.where(name: "X").count, Payment.count ]).to all(eq(0))
+      expect([ FuelPrice.where(price_per_litre: 1).count, Nozzle.where(label: "X").count, Customer.where(name: "X").count, Payment.count ]).to all(eq(0))
     end
   end
 

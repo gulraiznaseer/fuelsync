@@ -27,7 +27,7 @@ RSpec.describe Sale do
   end
 
   it "requires the nozzle to be part of the shift" do
-    other = create(:nozzle, pump: create(:pump, station: reading.shift.station))
+    other = create(:nozzle, station: reading.shift.station)
     expect(build(:sale, reading: reading, nozzle: other)).not_to be_valid
   end
 

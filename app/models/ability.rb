@@ -11,7 +11,7 @@ class Ability
     can :read, User, id: user.id
     can :read, FuelType
     # Master records are deactivated instead of deleted.
-    cannot :destroy, [ Company, Station, User, FuelType, Supplier, Tank, Pump, Nozzle, CardMachine, Customer ]
+    cannot :destroy, [ Company, Station, User, FuelType, Supplier, Tank, Nozzle, CardMachine, Customer ]
     # Saved transactions are edited/deleted only by users allowed to modify records.
     cannot [ :update, :destroy ], [ FuelPurchase, TankReading, SupplierPayment, Sale, Payment ] unless user.can_modify_records?
     # Prices already in effect were used by shifts; only future prices can change.
@@ -40,7 +40,7 @@ class Ability
     can :manage, [ Supplier, SupplierPayment ], company_id: user.company_id
     can :manage, [ Tank, FuelPurchase, TankReading ], company_id: user.company_id
     can :read, StockMovement, company_id: user.company_id
-    can :manage, [ FuelPrice, Pump, Nozzle, CardMachine, Customer, Payment, Sale, StaffDue ], company_id: user.company_id
+    can :manage, [ FuelPrice, Nozzle, CardMachine, Customer, Payment, Sale, StaffDue ], company_id: user.company_id
     can %i[read create close], Shift, company_id: user.company_id
     can :read, :reports
   end
@@ -56,8 +56,7 @@ class Ability
     can :manage, FuelPurchase, station_id: user.station_id
     can :manage, TankReading, tank: { station_id: user.station_id }
     can :read, StockMovement, tank: { station_id: user.station_id }
-    can :manage, [ FuelPrice, Pump, CardMachine ], station_id: user.station_id
-    can :manage, Nozzle, pump: { station_id: user.station_id }
+    can :manage, [ FuelPrice, Nozzle, CardMachine ], station_id: user.station_id
     can %i[read create update], Customer, station_id: user.station_id
     can :manage, Payment, customer: { station_id: user.station_id }
     can %i[read create close], Shift, station_id: user.station_id
@@ -70,7 +69,7 @@ class Ability
   def attendant_abilities(user)
     can :read, Station, id: user.station_id
     can :read, Tank, station_id: user.station_id
-    can :read, [ Pump, FuelPrice ], station_id: user.station_id
+    can :read, [ Nozzle, FuelPrice ], station_id: user.station_id
     can :read, Customer, station_id: user.station_id
     can %i[read create close], Shift, user_id: user.id
     can :read, Sale, shift: { user_id: user.id }
