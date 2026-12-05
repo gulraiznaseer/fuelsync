@@ -41,7 +41,7 @@ gem "tailwindcss-rails", "~> 4.0"
 gem "cancancan", "~> 3.6"
 gem "acts_as_tenant", "~> 1.0"
 gem "audited", "~> 5.8"
-gem "pagy", "~> 9.3"
+gem "pagy", "~> 43.8"
 gem "csv"
 
 group :development, :test do
